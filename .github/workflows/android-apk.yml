@@ -17,18 +17,36 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container:
-      image: barichello/godot-ci:4.3.0
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
-      - name: Validate project and export Android APK
+
+      - name: Install Godot 4.3
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.3.0
+          use-dotnet: false
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Godot Android export templates
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+          curl -L --fail --retry 3 \
+            https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz \
+            -o /tmp/godot-templates.tpz
+          unzip -o /tmp/godot-templates.tpz -d /tmp/godot-templates
+          cp /tmp/godot-templates/templates/* "$HOME/.local/share/godot/export_templates/4.3.stable/"
+
+      - name: Validate and export APK
         run: |
           mkdir -p build
           godot --version
           godot --headless --path . --editor --quit
           godot --headless --path . --export-debug "Android" build/ContainerLogistics.apk
           test -s build/ContainerLogistics.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
