@@ -80,5 +80,11 @@ func _run_test() -> void:
 		quit(1)
 		return
 	print("SCREENSHOT: build/runtime-port.png")
-	print("SMOKE TEST PASSED: active camera, scene objects, and four rendered viewpoints.")
+	if not await _save_view(camera, truck, Vector3(20.0, 17.0, -35.0), Vector3(4.0, 7.0, -42.0), "build/runtime-rtg.png"):
+		quit(1)
+		return
+	if not await _save_view(camera, truck, Vector3(0.0, 12.0, -104.0), Vector3(0.0, 4.5, -120.0), "build/runtime-warehouse.png"):
+		quit(1)
+		return
+	print("SMOKE TEST PASSED: active camera, scene objects, and six rendered viewpoints.")
 	quit(0)
