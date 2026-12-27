@@ -1133,7 +1133,19 @@ func _build_port_gate(pos: Vector3) -> void:
 func _build_yard_lights() -> void:
 	for p in [Vector3(-34, 0, -55), Vector3(34, 0, -55), Vector3(-34, 0, -82), Vector3(34, 0, -82)]:
 		_add_box(self, Vector3(0.22, 10.0, 0.22), p + Vector3(0, 5.0, 0), Color(0.24, 0.27, 0.29))
+		_add_box(self, Vector3(0.52, 0.32, 0.52), p + Vector3(0, 0.20, 0), Color(0.16, 0.18, 0.20))
+		for band_y in [0.65, 1.0, 1.35]:
+			_add_box(self, Vector3(0.24, 0.12, 0.24), p + Vector3(0, band_y, 0), Color(0.94, 0.66, 0.10))
 		_add_box(self, Vector3(2.2, 0.16, 0.42), p + Vector3(0, 10.0, 0), Color(0.80, 0.82, 0.78))
+		for lamp_x in [-0.72, 0.0, 0.72]:
+			_add_box(self, Vector3(0.54, 0.12, 0.32), p + Vector3(lamp_x, 9.86, 0), Color(0.92, 0.94, 0.88))
+			var lamp := OmniLight3D.new()
+			lamp.position = p + Vector3(lamp_x, 9.55, 0)
+			lamp.light_color = Color(0.78, 0.86, 1.0)
+			lamp.light_energy = 1.25
+			lamp.omni_range = 17.0
+			lamp.shadow_enabled = false
+			add_child(lamp)
 
 func _build_ship(pos: Vector3) -> void:
 	var root := Node3D.new()
