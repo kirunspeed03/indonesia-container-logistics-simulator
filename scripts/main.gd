@@ -1184,6 +1184,17 @@ func _build_ship(pos: Vector3) -> void:
 	for i in range(4):
 		var upper_color: Color = ship_colors[(i + 1) % ship_colors.size()]
 		_make_container(root, Vector3(-3.5 + float(i % 2) * 7.0, 7.2, -12.0 + float(i / 2) * 11.0), upper_color, ship_brands[(i + 1) % ship_brands.size()])
+	# Vessel hull name, draft marks, rescue craft and deck safety rails.
+	_add_label(root, "MERATUS", Vector3(0, 2.15, 24.18), 0.72, Color(0.94, 0.95, 0.92))
+	_add_label(root, "SEMARANG", Vector3(0, 1.65, 24.18), 0.26, Color(0.90, 0.78, 0.42))
+	for x in [-9.2, 9.2]:
+		_add_box(root, Vector3(0.16, 0.72, 0.16), Vector3(x, 5.1, 15.5), Color(0.78, 0.80, 0.77))
+		_add_box(root, Vector3(0.16, 0.72, 0.16), Vector3(x, 5.1, 19.5), Color(0.78, 0.80, 0.77))
+		_add_box(root, Vector3(0.16, 0.10, 4.2), Vector3(x, 5.45, 17.5), Color(0.78, 0.80, 0.77))
+		_add_box(root, Vector3(2.4, 0.72, 1.05), Vector3(x * 0.76, 7.1, 12.0), Color(0.92, 0.55, 0.12))
+		_add_box(root, Vector3(2.25, 0.18, 0.88), Vector3(x * 0.76, 7.55, 12.0), Color(0.88, 0.90, 0.86))
+	for draft_y in [1.0, 1.5, 2.0, 2.5]:
+		_add_box(root, Vector3(0.08, 0.045, 0.045), Vector3(-10.9, draft_y, 18.0), Color(0.88, 0.90, 0.86))
 	# Bow rail, deck perimeter and mooring equipment.
 	_add_box(root, Vector3(0.18, 0.55, 31.0), Vector3(-10.7, 5.0, -1.0), Color(0.72, 0.74, 0.72))
 	_add_box(root, Vector3(0.18, 0.55, 31.0), Vector3(10.7, 5.0, -1.0), Color(0.72, 0.74, 0.72))
