@@ -535,9 +535,11 @@ func _drive_vehicle(delta: float) -> void:
 		speed = move_toward(speed, 0.0, 3.0 * delta)
 
 func _update_camera(delta: float) -> void:
-	# Rear three-quarter chase view: keep the tractor cab visible beside the loaded container.
-	var target := Vector3(5.2, 7.0, 18.5) if camera_far else Vector3(3.6, 4.8, 15.5)
-	camera.position = camera.position.lerp(target, clampf(delta * 2.8, 0.0, 1.0))
+	# Follow the tractor in world space so the chase camera remains attached while driving.
+	# A rear three-quarter angle keeps the cab visible beside the loaded container.
+	var local_offset := Vector3(5.2, 7.0, 18.5) if camera_far else Vector3(3.6, 4.8, 15.5)
+	var desired_position := truck.to_global(local_offset)
+	camera.global_position = camera.global_position.lerp(desired_position, clampf(delta * 3.2, 0.0, 1.0))
 	camera.look_at(truck.to_global(Vector3(0, 1.85, -0.35)), Vector3.UP)
 
 func _animate_wheels(delta: float) -> void:
