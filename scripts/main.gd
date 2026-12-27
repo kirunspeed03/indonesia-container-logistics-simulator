@@ -1125,8 +1125,9 @@ func _add_label(parent: Node3D, text_value: String, pos: Vector3, size: float, c
 	var label := Label3D.new()
 	label.text = text_value
 	label.position = pos
-	label.font_size = int(32.0 * size)
-	label.pixel_size = 0.01
+	# World signage must remain legible from the driving camera, including smaller safety labels.
+	label.font_size = maxi(12, int(64.0 * size))
+	label.pixel_size = 0.012
 	label.modulate = color
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
