@@ -231,6 +231,14 @@ func _build_warehouse() -> void:
 			_add_box(self, Vector3(0.22, 0.08, 0.22), Vector3(dock_x + side * 3.05, 0.54, -117.0), Color(0.18, 0.20, 0.21))
 		_add_box(self, Vector3(0.28, 0.18, 3.4), Vector3(dock_x - 2.65, 0.18, -115.5), Color(0.90, 0.78, 0.24))
 		_add_box(self, Vector3(0.28, 0.18, 3.4), Vector3(dock_x + 2.65, 0.18, -115.5), Color(0.90, 0.78, 0.24))
+	# Clearly marked truck stop line and pedestrian crossing in front of receiving docks.
+	_add_box(self, Vector3(25.0, 0.035, 0.18), Vector3(0, 0.13, -111.2), Color(0.96, 0.83, 0.18))
+	for stripe_x in [-8.0, -6.0, -4.0, -2.0, 0.0, 2.0, 4.0, 6.0, 8.0]:
+		_add_box(self, Vector3(0.85, 0.035, 2.0), Vector3(stripe_x, 0.14, -109.5), Color(0.91, 0.92, 0.86))
+	# Truck alignment arrows guide drivers toward each loading dock.
+	for arrow_x in [-7.0, 0.0, 7.0]:
+		_add_box(self, Vector3(0.16, 0.04, 2.0), Vector3(arrow_x, 0.15, -114.0), Color(0.95, 0.84, 0.24))
+		_add_box(self, Vector3(1.0, 0.04, 0.16), Vector3(arrow_x, 0.15, -114.8), Color(0.95, 0.84, 0.24))
 	# Dock apron, roof drainage and external wall lighting.
 	_add_box(self, Vector3(31.0, 0.16, 8.0), Vector3(0, 0.02, -116.0), Color(0.29, 0.31, 0.32))
 	for x in [-10.0, -5.0, 5.0, 10.0]:
