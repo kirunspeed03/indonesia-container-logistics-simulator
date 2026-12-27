@@ -129,6 +129,7 @@ func _build_office() -> void:
 	_add_box(self, Vector3(17.4, 0.35, 9.4), Vector3(-13, 4.95, 19), Color(0.10, 0.19, 0.30))
 	_add_box(self, Vector3(7.5, 2.1, 0.18), Vector3(-13, 3.1, 14.38), Color(0.07, 0.27, 0.48))
 	_add_label(self, "GIOVINDO BERKAT ABADI", Vector3(-13, 4.0, 14.2), 0.55, Color.WHITE)
+	_add_label(self, "EMKL  |  JASA ANGKUTAN PETI KEMAS", Vector3(-13, 3.35, 14.18), 0.25, Color(0.95, 0.82, 0.40))
 	_add_box(self, Vector3(22, 0.12, 14), Vector3(-13, 0.05, 29), Color(0.30, 0.31, 0.31))
 	_add_label(self, "GARASI & KANTOR OPERASIONAL", Vector3(-13, 0.3, 35), 0.45, Color(1.0, 0.83, 0.22))
 	world_markers.append(Vector3(0, 0, 20))
@@ -167,6 +168,13 @@ func _build_port_yard() -> void:
 	_build_ship(Vector3(45, 0, -75))
 	_add_box(self, Vector3(5.5, 0.12, 5.5), Vector3(0, 0.14, -47), Color(0.12, 0.50, 0.20))
 	_add_label(self, "AREA PENGAMBILAN KONTAINER", Vector3(0, 0.5, -42), 0.55, Color.WHITE)
+	# Terminal identity and operational wayfinding signs.
+	_add_box(self, Vector3(18.0, 3.4, 0.32), Vector3(0, 7.4, -20.8), Color(0.035, 0.16, 0.29))
+	_add_label(self, "PELINDO", Vector3(0, 8.15, -20.55), 0.95, Color.WHITE)
+	_add_label(self, "TERMINAL PETI KEMAS SEMARANG", Vector3(0, 7.05, -20.52), 0.38, Color(1.0, 0.82, 0.24))
+	_add_label(self, "CONTAINER YARD  |  AREA PENUMPUKAN", Vector3(-18, 0.65, -40), 0.38, Color(1.0, 0.88, 0.48))
+	_add_label(self, "JALUR TRUK  |  TRUCK LANE", Vector3(12, 0.45, -30), 0.32, Color.WHITE)
+	_add_label(self, "AREA OPERASIONAL RTG", Vector3(8, 12.9, -49.0), 0.34, Color(1.0, 0.86, 0.35))
 	world_markers.append(Vector3(0, 0, -47))
 
 func _build_warehouse() -> void:
@@ -176,6 +184,8 @@ func _build_warehouse() -> void:
 	_add_box(self, Vector3(9, 5.2, 0.2), Vector3(0, 2.8, -120.85), Color(0.16, 0.20, 0.23))
 	_add_box(self, Vector3(10, 0.3, 0.25), Vector3(0, 5.55, -120.7), Color(0.83, 0.47, 0.12))
 	_add_label(self, "PT CIPTA PADANG BERLIAN", Vector3(0, 6.2, -120.45), 0.75, Color.WHITE)
+	_add_label(self, "GUDANG PENERIMAAN KONTAINER", Vector3(0, 5.72, -120.42), 0.34, Color(1.0, 0.83, 0.30))
+	_add_label(self, "PT CIPTA PADANG BERLIAN  |  AREA LOGISTIK", Vector3(0, 4.95, -120.38), 0.23, Color.WHITE)
 	_add_label(self, "GUDANG PENERIMAAN & BONGKAR", Vector3(0, 1.0, -120.35), 0.42, Color(1.0, 0.85, 0.35))
 	# Warehouse steel roof trusses and side columns
 	for x in [-11.0, -5.5, 5.5, 11.0]:
@@ -200,6 +210,8 @@ func _build_warehouse() -> void:
 	for x in [-11.8, 11.8]:
 		_add_box(self, Vector3(0.10, 6.6, 0.10), Vector3(x, 3.45, -120.9), Color(0.28, 0.31, 0.32))
 	_add_label(self, "AREA BONGKAR MUAT  |  DOCK 01-03", Vector3(0, 5.95, -120.30), 0.38, Color(1.0, 0.84, 0.42))
+	_add_label(self, "DOCK 01  |  DOCK 02  |  DOCK 03", Vector3(0, 5.35, -120.28), 0.23, Color.WHITE)
+	_add_label(self, "WAJIB KENAKAN APD  |  BATAS KECEPATAN 10 KM/JAM", Vector3(0, 0.65, -112.0), 0.25, Color(1.0, 0.78, 0.20))
 	world_markers.append(Vector3(0, 0, -116))
 
 func _build_roadside() -> void:
@@ -1017,7 +1029,9 @@ func _build_rtg(pos: Vector3) -> void:
 	for x in [-2.45, 2.45]:
 		for z in [-0.18, 0.18]:
 			_add_box(root, Vector3(0.18, 0.42, 0.18), Vector3(-2.5 + x, 6.28, z), dark)
-	_add_label(root, "RTG PELINDO", Vector3(0, 12.55, -0.82), 0.7, Color.WHITE)
+	_add_label(root, "PELINDO", Vector3(0, 12.55, -0.82), 0.7, Color.WHITE)
+	_add_label(root, "RUBBER TYRED GANTRY  |  RTG", Vector3(0, 11.95, -0.84), 0.25, Color(1.0, 0.86, 0.35))
+	_add_label(root, "TERMINAL PETI KEMAS SEMARANG", Vector3(0, 11.52, -0.84), 0.19, Color.WHITE)
 	# High-visibility hazard bands on lower legs.
 	for x in [-13.0, 13.0]:
 		for y in [1.0, 1.55, 2.10]:
