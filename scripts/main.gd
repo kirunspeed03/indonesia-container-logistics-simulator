@@ -95,7 +95,8 @@ func _build_environment() -> void:
 	add_child(sun)
 
 	_add_box(self, Vector3(260, 0.3, 260), Vector3(0, -0.25, -45), Color(0.22, 0.34, 0.25))
-	_add_box(self, Vector3(18, 0.16, 190), Vector3(0, 0.0, -45), Color(0.20, 0.21, 0.22))
+	var road_surface := _add_box(self, Vector3(18, 0.16, 190), Vector3(0, 0.0, -45), Color(0.20, 0.21, 0.22))
+	road_surface.material_override = _make_asphalt_material()
 	# Road shoulders and lane markings
 	_add_box(self, Vector3(0.22, 0.025, 185), Vector3(-8.2, 0.10, -45), Color(0.92, 0.88, 0.72))
 	_add_box(self, Vector3(0.22, 0.025, 185), Vector3(8.2, 0.10, -45), Color(0.92, 0.88, 0.72))
@@ -608,6 +609,35 @@ func _panel_style(color: Color) -> StyleBoxFlat:
 	style.content_margin_top = 7
 	style.content_margin_bottom = 7
 	return style
+
+func _make_asphalt_material() -> ShaderMaterial:
+	var shader := Shader.new()
+	shader.code = """
+	shader_type spatial;
+	render_mode diffuse_burley, specular_schlick_ggx;
+	uniform vec4 base_color : source_color = vec4(0.19, 0.205, 0.22, 1.0);
+	varying vec3 world_position;
+	float hash21(vec2 p) {
+		p = fract(p * vec2(123.34, 456.21));
+		p += dot(p, p + 45.32);
+		return fract(p.x * p.y);
+	}
+	void vertex() {
+		world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	}
+	void fragment() {
+		vec2 cell = floor(world_position.xz * 3.2);
+		float grain = hash21(cell) - 0.5;
+		float fine_grain = hash21(floor(world_position.xz * 17.0)) - 0.5;
+		float value = 0.91 + grain * 0.12 + fine_grain * 0.055;
+		ALBEDO = base_color.rgb * value;
+		ROUGHNESS = 0.96;
+		METALLIC = 0.0;
+	}
+	"""
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	return material
 
 func _add_box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
 	var mesh_instance := MeshInstance3D.new()
