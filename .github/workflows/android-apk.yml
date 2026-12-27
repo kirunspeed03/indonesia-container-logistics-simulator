@@ -44,7 +44,7 @@ jobs:
         run: |
           mkdir -p build
           xvfb-run -a godot --path . --rendering-method gl_compatibility --script res://tests/runtime_smoke.gd --verbose 2>&1 | tee build/runtime-test.log
-          test -s build/runtime-*.png
+          ls build/runtime-*.png >/dev/null
 
       - name: Upload runtime test evidence
         if: always()
@@ -52,7 +52,7 @@ jobs:
         with:
           name: Runtime-Test-Evidence
           path: |
-            build/runtime-smoke.png
+            build/runtime-*.png
             build/runtime-test.log
           if-no-files-found: warn
           retention-days: 14
