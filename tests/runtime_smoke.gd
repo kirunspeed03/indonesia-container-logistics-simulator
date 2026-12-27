@@ -62,7 +62,7 @@ func _run_test() -> void:
 	if not await _save_view(camera, truck, Vector3(9.0, 5.2, 8.0), Vector3(0.0, 1.8, 0.0), "build/runtime-rear.png"):
 		quit(1)
 		return
-	if not await _save_view(camera, truck, Vector3(-10.0, 5.0, 3.0), Vector3(0.0, 1.8, 0.5), "build/runtime-side.png"):
+	if not await _save_view(camera, truck, Vector3(-9.0, 4.2, -2.8), Vector3(0.0, 1.9, -0.55), "build/runtime-side.png"):
 		quit(1)
 		return
 	if not await _save_view(camera, truck, Vector3(0.0, 4.5, -10.5), Vector3(0.0, 1.8, 2.0), "build/runtime-front.png"):
