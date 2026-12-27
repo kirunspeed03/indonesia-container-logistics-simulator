@@ -180,6 +180,26 @@ func _build_warehouse() -> void:
 	# Warehouse steel roof trusses and side columns
 	for x in [-11.0, -5.5, 5.5, 11.0]:
 		_add_box(self, Vector3(0.28, 7.5, 0.28), Vector3(x, 3.8, -128), Color(0.22, 0.25, 0.27))
+	# Three recessed loading bays, dock bumpers, roller shutters and safety frames.
+	for x in [-7.0, 0.0, 7.0]:
+		_add_box(self, Vector3(5.4, 4.5, 0.18), Vector3(x, 2.85, -120.78), Color(0.12, 0.16, 0.19))
+		_add_box(self, Vector3(4.9, 4.0, 0.10), Vector3(x, 2.82, -120.64), Color(0.42, 0.47, 0.49))
+		for y in range(1, 5):
+			_add_box(self, Vector3(4.8, 0.045, 0.045), Vector3(x, 0.95 + float(y) * 0.78, -120.55), Color(0.24, 0.28, 0.30))
+		for side in [-1.0, 1.0]:
+			_add_box(self, Vector3(0.22, 4.7, 0.24), Vector3(x + side * 2.75, 2.9, -120.55), Color(0.92, 0.66, 0.12))
+			_add_box(self, Vector3(0.48, 0.72, 0.38), Vector3(x + side * 2.8, 0.52, -120.25), Color(0.18, 0.20, 0.21))
+		_add_box(self, Vector3(5.8, 0.22, 0.34), Vector3(x, 5.18, -120.42), Color(0.86, 0.56, 0.12))
+		_add_box(self, Vector3(5.4, 0.12, 0.12), Vector3(x, 5.55, -120.38), Color(0.20, 0.23, 0.25))
+	# Dock apron, roof drainage and external wall lighting.
+	_add_box(self, Vector3(31.0, 0.16, 8.0), Vector3(0, 0.02, -116.0), Color(0.29, 0.31, 0.32))
+	for x in [-10.0, -5.0, 5.0, 10.0]:
+		_add_box(self, Vector3(0.16, 0.16, 0.42), Vector3(x, 6.0, -120.35), Color(0.92, 0.82, 0.54))
+		_add_box(self, Vector3(0.34, 0.20, 0.20), Vector3(x, 5.72, -120.22), Color(1.0, 0.82, 0.46))
+	# Rainwater downpipes on both warehouse corners.
+	for x in [-11.8, 11.8]:
+		_add_box(self, Vector3(0.10, 6.6, 0.10), Vector3(x, 3.45, -120.9), Color(0.28, 0.31, 0.32))
+	_add_label(self, "AREA BONGKAR MUAT  |  DOCK 01-03", Vector3(0, 5.95, -120.30), 0.38, Color(1.0, 0.84, 0.42))
 	world_markers.append(Vector3(0, 0, -116))
 
 func _build_roadside() -> void:
