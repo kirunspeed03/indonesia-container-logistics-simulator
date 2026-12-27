@@ -359,6 +359,10 @@ func _build_vehicle() -> void:
 	for x in [-1.12, 1.12]:
 		for z in [-1.0, 2.5, 4.3]:
 			_add_wheel(truck, Vector3(x, 0.62, z), 0.55)
+	# Dual rear tyres on both tractor drive axles.
+	for side in [-1.0, 1.0]:
+		for z in [2.5, 4.3]:
+			_add_wheel(truck, Vector3(side * 1.52, 0.62, z), 0.53)
 	_add_box(truck, Vector3(0.16, 0.16, 0.16), Vector3(0, 1.12, 5.4), Color(0.65, 0.65, 0.62))
 
 	trailer_pivot = Node3D.new()
@@ -380,6 +384,10 @@ func _build_vehicle() -> void:
 	for x in [-1.18, 1.18]:
 		for z in [-4.4, -2.8, 3.5, 4.8]:
 			_add_wheel(trailer, Vector3(x, 0.62, z), 0.48)
+	# Paired outer tyres complete the heavy container trailer stance.
+	for side in [-1.0, 1.0]:
+		for z in [-4.4, -2.8, 3.5, 4.8]:
+			_add_wheel(trailer, Vector3(side * 1.55, 0.62, z), 0.47)
 	# ISO twist-lock pedestals and amber side marker lamps.
 	for x in [-1.10, 1.10]:
 		for z in [-5.75, 5.75]:
