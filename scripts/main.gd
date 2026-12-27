@@ -358,13 +358,9 @@ func _build_vehicle() -> void:
 		_add_box(trailer, Vector3(0.045, 0.10, 10.8), Vector3(side * 1.245, 1.04, 0), Color(0.88, 0.74, 0.18))
 	_add_box(trailer, Vector3(2.0, 0.10, 0.16), Vector3(0, 1.34, 0), Color(0.38, 0.40, 0.41))
 
-	# Mission cargo: loaded 40-foot Maersk container, secured on all four ISO corner locks.
-	# The container is attached to the trailer pivot so it follows steering and movement.
-	_make_container(trailer, Vector3(0, 1.34, 0), Color(0.035, 0.19, 0.43), "MAERSK")
-	for x_lock in [-1.10, 1.10]:
-		for z_lock in [-5.75, 5.75]:
-			_add_box(trailer, Vector3(0.22, 0.12, 0.22), Vector3(x_lock, 1.43, z_lock), Color(0.88, 0.67, 0.16))
-	# Rear lighting and registration details on the loaded trailer.
+	# Trailer starts empty. Cargo is created only after the player reaches the Pelindo loading zone.
+	# This prevents a duplicate container before/after the loading mission.
+	# Rear lighting and registration details on the empty trailer.
 	for x_lamp in [-0.98, -0.62, 0.62, 0.98]:
 		_add_box(trailer, Vector3(0.18, 0.16, 0.07), Vector3(x_lamp, 0.86, 6.36), Color(0.88, 0.12, 0.08))
 	_add_box(trailer, Vector3(0.48, 0.18, 0.06), Vector3(0, 0.88, 6.37), Color(0.82, 0.84, 0.80))
