@@ -275,12 +275,12 @@ func _build_hud() -> void:
 	var map_panel := PanelContainer.new()
 	map_panel.anchor_left = 1.0
 	map_panel.anchor_right = 1.0
-	map_panel.anchor_top = 1.0
-	map_panel.anchor_bottom = 1.0
-	map_panel.offset_left = -190
+	map_panel.anchor_top = 0.0
+	map_panel.anchor_bottom = 0.0
+	map_panel.offset_left = -205
 	map_panel.offset_right = -14
-	map_panel.offset_top = -145
-	map_panel.offset_bottom = -14
+	map_panel.offset_top = 108
+	map_panel.offset_bottom = 255
 	map_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.04, 0.10, 0.14, 0.90)))
 	layer.add_child(map_panel)
 	var map_col := VBoxContainer.new()
@@ -336,7 +336,7 @@ func _build_hud() -> void:
 	gas_btn.button_down.connect(func(): throttle_input = 1.0)
 	gas_btn.button_up.connect(_release_gas)
 
-	var action := _make_control_button(layer, "AKSI", Vector2(-100, -222), Vector2(78, 62), false)
+	var action := _make_control_button(layer, "AKSI", Vector2(-178, -222), Vector2(156, 62), false)
 	action.pressed.connect(_perform_action)
 	action_button = action
 	var horn := _make_control_button(layer, "KLAKSON", Vector2(16, -222), Vector2(88, 62), false)
