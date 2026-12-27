@@ -1066,6 +1066,13 @@ func _build_rtg(pos: Vector3) -> void:
 		brace.rotation.z = -0.36 if x < 0 else 0.36
 	_add_box(root, Vector3(27.2, 1.0, 1.45), Vector3(0, 11.75, 0), blue)
 	_add_box(root, Vector3(26.4, 0.24, 1.65), Vector3(0, 11.10, 0), Color(0.86, 0.65, 0.12))
+	# Multi-wheel bogies, axle housings and reflective end-carriage markings.
+	for x in [-13.0, 13.0]:
+		for z in [-0.92, -0.30, 0.30, 0.92]:
+			_add_wheel(root, Vector3(x, 0.42, z), 0.43)
+		_add_box(root, Vector3(1.65, 0.28, 2.35), Vector3(x, 0.72, 0), dark)
+		_add_box(root, Vector3(0.98, 0.12, 2.15), Vector3(x, 0.91, 0), Color(0.22, 0.25, 0.27))
+		_add_label(root, "RTG-03", Vector3(x, 2.85, -0.72), 0.19, Color(1.0, 0.86, 0.30))
 	# Machinery house, operator cabin and access ladder.
 	_add_box(root, Vector3(5.2, 1.55, 1.8), Vector3(0, 10.05, -0.15), dark)
 	_add_box(root, Vector3(2.6, 2.1, 1.9), Vector3(8.6, 9.0, -0.15), Color(0.12, 0.20, 0.27))
