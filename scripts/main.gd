@@ -94,7 +94,8 @@ func _build_environment() -> void:
 	sun.shadow_normal_bias = 1.2
 	add_child(sun)
 
-	_add_box(self, Vector3(260, 0.3, 260), Vector3(0, -0.25, -45), Color(0.22, 0.34, 0.25))
+	var ground := _add_box(self, Vector3(260, 0.3, 260), Vector3(0, -0.25, -45), Color(0.34, 0.37, 0.38))
+	ground.material_override = _make_concrete_material()
 	var road_surface := _add_box(self, Vector3(18, 0.16, 190), Vector3(0, 0.0, -45), Color(0.20, 0.21, 0.22))
 	road_surface.material_override = _make_asphalt_material()
 	# Road shoulders and lane markings
@@ -238,6 +239,24 @@ func _build_vehicle() -> void:
 	_add_box(truck, Vector3(2.30, 0.12, 0.22), Vector3(0, 2.91, -1.12), Color(0.83, 0.85, 0.84))
 	for x in [-0.78, -0.26, 0.26, 0.78]:
 		_add_box(truck, Vector3(0.16, 0.07, 0.08), Vector3(x, 2.99, -1.12), Color(1.0, 0.72, 0.22))
+	# Cab refinement: sculpted fascia, grille mesh, door seams and side glazing.
+	_add_box(truck, Vector3(1.02, 0.48, 0.075), Vector3(0, 1.77, -1.625), Color(0.075, 0.09, 0.105))
+	for y_grille in [1.60, 1.69, 1.78, 1.87, 1.96]:
+		_add_box(truck, Vector3(0.88, 0.025, 0.045), Vector3(0, y_grille, -1.675), Color(0.48, 0.53, 0.56))
+	_add_box(truck, Vector3(2.18, 0.13, 0.16), Vector3(0, 1.13, -1.62), Color(0.22, 0.24, 0.25))
+	_add_box(truck, Vector3(0.68, 0.16, 0.08), Vector3(-0.83, 1.48, -1.68), Color(0.90, 0.94, 0.96))
+	_add_box(truck, Vector3(0.68, 0.16, 0.08), Vector3(0.83, 1.48, -1.68), Color(0.90, 0.94, 0.96))
+	for side in [-1.0, 1.0]:
+		_add_box(truck, Vector3(0.045, 1.08, 0.045), Vector3(side * 1.205, 2.22, 0.02), Color(0.62, 0.64, 0.64))
+		_add_box(truck, Vector3(0.045, 0.045, 1.02), Vector3(side * 1.205, 1.68, -0.43), Color(0.62, 0.64, 0.64))
+		_add_box(truck, Vector3(0.045, 0.045, 0.88), Vector3(side * 1.205, 2.77, -0.43), Color(0.62, 0.64, 0.64))
+		_add_quad(truck, Vector3(side * 1.215, 2.02, -0.78), Vector3(side * 1.215, 2.02, -0.02), Vector3(side * 1.215, 2.68, -0.02), Vector3(side * 1.215, 2.68, -0.78), Color(0.045, 0.15, 0.21))
+		_add_box(truck, Vector3(0.10, 0.16, 0.24), Vector3(side * 1.27, 2.04, 0.62), Color(0.74, 0.76, 0.76))
+		_add_box(truck, Vector3(0.12, 0.10, 0.52), Vector3(side * 1.29, 0.70, -0.92), Color(0.68, 0.70, 0.70))
+	# Front wheel-arch lips and anti-slip cab steps.
+	for side in [-1.0, 1.0]:
+		_add_box(truck, Vector3(0.12, 0.14, 1.65), Vector3(side * 1.24, 1.00, -0.98), Color(0.74, 0.76, 0.76))
+		_add_box(truck, Vector3(0.44, 0.08, 0.52), Vector3(side * 1.31, 0.43, -0.76), Color(0.32, 0.35, 0.36))
 
 	# Chassis and fifth-wheel coupling
 	_add_box(truck, Vector3(1.65, 0.38, 5.6), Vector3(0, 0.95, 2.7), Color(0.13, 0.15, 0.17))
@@ -671,6 +690,34 @@ void fragment() {
 	ALBEDO = mix(deep_color.rgb, crest_color.rgb, clamp(pattern, 0.0, 1.0));
 	ROUGHNESS = 0.24;
 	METALLIC = 0.28;
+}
+"""
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	return material
+
+func _make_concrete_material() -> ShaderMaterial:
+	var shader := Shader.new()
+	shader.code = """
+shader_type spatial;
+render_mode diffuse_burley, specular_schlick_ggx;
+varying vec3 world_position;
+float hash21(vec2 p) {
+	p = fract(p * vec2(127.1, 311.7));
+	p += dot(p, p + 34.5);
+	return fract(p.x * p.y);
+}
+void vertex() {
+	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+void fragment() {
+	vec2 cell = floor(world_position.xz * 2.4);
+	float grain = hash21(cell) - 0.5;
+	float fine_grain = hash21(floor(world_position.xz * 13.0)) - 0.5;
+	float variation = 0.94 + grain * 0.075 + fine_grain * 0.035;
+	ALBEDO = vec3(0.34, 0.37, 0.38) * variation;
+	ROUGHNESS = 0.93;
+	METALLIC = 0.0;
 }
 """
 	var material := ShaderMaterial.new()
