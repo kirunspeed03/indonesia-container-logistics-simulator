@@ -210,6 +210,16 @@ func _build_warehouse() -> void:
 			_add_box(self, Vector3(0.48, 0.72, 0.38), Vector3(x + side * 2.8, 0.52, -120.25), Color(0.18, 0.20, 0.21))
 		_add_box(self, Vector3(5.8, 0.22, 0.34), Vector3(x, 5.18, -120.42), Color(0.86, 0.56, 0.12))
 		_add_box(self, Vector3(5.4, 0.12, 0.12), Vector3(x, 5.55, -120.38), Color(0.20, 0.23, 0.25))
+	# Individual dock identifiers, wheel guides and high-visibility safety bollards.
+	for dock_index in range(3):
+		var dock_x := -7.0 + float(dock_index) * 7.0
+		_add_box(self, Vector3(1.55, 0.78, 0.16), Vector3(dock_x, 5.85, -120.18), Color(0.035, 0.16, 0.29))
+		_add_label(self, "DOCK 0" + str(dock_index + 1), Vector3(dock_x, 5.72, -120.05), 0.22, Color.WHITE)
+		for side in [-1.0, 1.0]:
+			_add_box(self, Vector3(0.18, 0.42, 0.20), Vector3(dock_x + side * 3.05, 0.30, -117.0), Color(0.94, 0.66, 0.10))
+			_add_box(self, Vector3(0.22, 0.08, 0.22), Vector3(dock_x + side * 3.05, 0.54, -117.0), Color(0.18, 0.20, 0.21))
+		_add_box(self, Vector3(0.28, 0.18, 3.4), Vector3(dock_x - 2.65, 0.18, -115.5), Color(0.90, 0.78, 0.24))
+		_add_box(self, Vector3(0.28, 0.18, 3.4), Vector3(dock_x + 2.65, 0.18, -115.5), Color(0.90, 0.78, 0.24))
 	# Dock apron, roof drainage and external wall lighting.
 	_add_box(self, Vector3(31.0, 0.16, 8.0), Vector3(0, 0.02, -116.0), Color(0.29, 0.31, 0.32))
 	for x in [-10.0, -5.0, 5.0, 10.0]:
