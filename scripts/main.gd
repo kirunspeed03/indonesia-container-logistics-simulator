@@ -396,6 +396,13 @@ func _build_vehicle() -> void:
 			_add_box(trailer, Vector3(0.08, 0.08, 0.90), Vector3(side * 1.31, 0.72, axle_z), Color(0.88, 0.78, 0.22))
 		_add_box(trailer, Vector3(0.045, 0.10, 10.8), Vector3(side * 1.245, 1.04, 0), Color(0.88, 0.74, 0.18))
 	_add_box(trailer, Vector3(2.0, 0.10, 0.16), Vector3(0, 1.34, 0), Color(0.38, 0.40, 0.41))
+	# Fleet identity and reflective trailer registration, visible from either side.
+	for side in [-1.0, 1.0]:
+		_add_box(trailer, Vector3(0.035, 0.62, 3.25), Vector3(side * 1.265, 1.45, -0.35), Color(0.82, 0.85, 0.86))
+		_add_label(trailer, "GIOVINDO BERKAT ABADI", Vector3(side * 1.29, 1.58, -0.35), 0.22, Color(0.06, 0.18, 0.30), side)
+		_add_label(trailer, "EMKL SEMARANG  |  GBA", Vector3(side * 1.29, 1.30, -0.35), 0.14, Color(0.20, 0.23, 0.25), side)
+		_add_label(trailer, "40 FT  |  MAX LOAD", Vector3(side * 1.29, 0.98, 2.15), 0.13, Color(0.95, 0.78, 0.22), side)
+	_add_label(trailer, "GBA - SEMARANG", Vector3(-0.45, 0.92, 6.40), 0.16, Color(0.08, 0.10, 0.12))
 
 	# Trailer starts empty. Cargo is created only after the player reaches the Pelindo loading zone.
 	# This prevents a duplicate container before/after the loading mission.
