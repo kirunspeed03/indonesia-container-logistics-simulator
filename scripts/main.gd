@@ -716,9 +716,22 @@ func _build_ship(pos: Vector3) -> void:
 	# Deck hatch markings
 	for x in [-8.5, -4.5, 4.5, 8.5]:
 		_add_box(root, Vector3(0.22, 0.12, 28.0), Vector3(x, 4.58, 0), Color(0.72, 0.73, 0.70))
-	for i in range(3):
-		var ship_container_color: Color = Color(0.04, 0.22, 0.48) if i == 0 else (Color(0.72, 0.28, 0.08) if i == 1 else Color(0.08, 0.36, 0.30))
-		_make_container(root, Vector3(-7.0 + float(i % 3) * 7.0, 4.6, -12.0 + float(i / 3) * 11.0), ship_container_color, "ONE")
+	# Full lower deck: mixed shipping lines in two longitudinal rows.
+	var ship_colors := [Color(0.04, 0.22, 0.48), Color(0.72, 0.28, 0.08), Color(0.08, 0.36, 0.30)]
+	var ship_brands := ["MAERSK", "MERATUS", "ONE"]
+	for i in range(6):
+		var lower_color: Color = ship_colors[i % ship_colors.size()]
+		_make_container(root, Vector3(-7.0 + float(i % 3) * 7.0, 4.6, -12.0 + float(i / 3) * 11.0), lower_color, ship_brands[i % ship_brands.size()])
+	# Second tier on the aft half of the deck, leaving the bridge unobstructed.
+	for i in range(4):
+		var upper_color: Color = ship_colors[(i + 1) % ship_colors.size()]
+		_make_container(root, Vector3(-3.5 + float(i % 2) * 7.0, 7.2, -12.0 + float(i / 2) * 11.0), upper_color, ship_brands[(i + 1) % ship_brands.size()])
+	# Bow rail, deck perimeter and mooring equipment.
+	_add_box(root, Vector3(0.18, 0.55, 31.0), Vector3(-10.7, 5.0, -1.0), Color(0.72, 0.74, 0.72))
+	_add_box(root, Vector3(0.18, 0.55, 31.0), Vector3(10.7, 5.0, -1.0), Color(0.72, 0.74, 0.72))
+	for z in [-20.0, 22.0]:
+		for x in [-7.5, 7.5]:
+			_add_box(root, Vector3(0.75, 0.38, 0.75), Vector3(x, 5.0, z), Color(0.16, 0.18, 0.20))
 
 func _add_label(parent: Node3D, text_value: String, pos: Vector3, size: float, color: Color) -> void:
 	var label := Label3D.new()
