@@ -65,7 +65,8 @@ jobs:
         run: |
           godot --version
           godot --headless --path . --editor --quit
-          godot --headless --path . --export-debug "Android" build/ContainerLogistics.apk
+          godot --headless --path . --export-debug "Android" build/ContainerLogistics.apk --verbose 2>&1 | tee build/export.log
+          grep -inE "error|warning|missing|invalid|not found|not configured|keystore|sdk|jdk|template|preset" build/export.log | tail -100 || true
           test -s build/ContainerLogistics.apk
 
       - name: Upload APK artifact
