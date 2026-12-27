@@ -108,6 +108,12 @@ func _build_office() -> void:
 
 func _build_port_yard() -> void:
 	_add_box(self, Vector3(76, 0.14, 52), Vector3(0, 0.0, -48), Color(0.34, 0.36, 0.37))
+	# Quay edge, painted safety lines and harbor water
+	_add_box(self, Vector3(30, 0.22, 42), Vector3(48, -0.10, -72), Color(0.035, 0.27, 0.39))
+	_add_box(self, Vector3(0.45, 0.08, 52), Vector3(37.8, 0.16, -48), Color(0.95, 0.72, 0.12))
+	_add_box(self, Vector3(0.45, 0.08, 52), Vector3(4.5, 0.16, -48), Color(0.95, 0.72, 0.12))
+	for z in range(-68, -25, 6):
+		_add_box(self, Vector3(0.16, 0.035, 1.8), Vector3(-7.5, 0.12, float(z)), Color(0.92, 0.88, 0.72))
 	# Stacked shipping containers along both sides of the yard
 	var colors := [Color(0.035, 0.18, 0.42), Color(0.68, 0.25, 0.07), Color(0.10, 0.36, 0.32)]
 	for i in range(6):
@@ -153,6 +159,12 @@ func _build_vehicle() -> void:
 
 	# White Isuzu Giga-style tractor cab, bumper, grille and glazing
 	_add_box(truck, Vector3(2.45, 0.58, 2.65), Vector3(0, 1.05, -0.15), Color(0.12, 0.14, 0.16))
+	# Cab front details: grille slats, windshield wipers and bumper trim
+	for y in [1.82, 1.96, 2.10]:
+		_add_box(truck, Vector3(0.92, 0.035, 0.035), Vector3(0, y, -1.515), Color(0.48, 0.53, 0.56))
+	_add_box(truck, Vector3(2.28, 0.09, 0.10), Vector3(0, 1.20, -1.58), Color(0.58, 0.61, 0.62))
+	_add_box(truck, Vector3(0.62, 0.035, 0.045), Vector3(-0.42, 2.00, -1.515), Color(0.10, 0.12, 0.14))
+	_add_box(truck, Vector3(0.62, 0.035, 0.045), Vector3(0.42, 2.00, -1.515), Color(0.10, 0.12, 0.14))
 	_add_box(truck, Vector3(2.35, 1.65, 2.15), Vector3(0, 2.05, -0.35), Color(0.88, 0.90, 0.89))
 	_add_box(truck, Vector3(2.08, 0.76, 0.10), Vector3(0, 2.38, -1.45), Color(0.10, 0.22, 0.30))
 	_add_box(truck, Vector3(2.38, 0.32, 0.18), Vector3(0, 1.35, -1.52), Color(0.17, 0.19, 0.21))
@@ -179,6 +191,9 @@ func _build_vehicle() -> void:
 
 	# Chassis and fifth-wheel coupling
 	_add_box(truck, Vector3(1.65, 0.38, 5.6), Vector3(0, 0.95, 2.7), Color(0.13, 0.15, 0.17))
+	# Rear chassis cross-members
+	for z in [1.0, 2.3, 3.6, 4.8]:
+		_add_box(truck, Vector3(2.0, 0.12, 0.16), Vector3(0, 0.88, z), Color(0.27, 0.29, 0.30))
 	_add_box(truck, Vector3(1.9, 0.13, 0.85), Vector3(0, 1.22, 4.0), Color(0.30, 0.31, 0.32))
 	for x in [-1.12, 1.12]:
 		for z in [-1.0, 2.5, 4.3]:
@@ -191,8 +206,16 @@ func _build_vehicle() -> void:
 	trailer = Node3D.new()
 	trailer_pivot.add_child(trailer)
 	trailer.position = Vector3(0, -1.05, 0.6)
-	_add_box(trailer, Vector3(2.55, 0.34, 12.8), Vector3(0, 1.05, 0), Color(0.06, 0.16, 0.34))
-	_add_box(trailer, Vector3(2.45, 0.18, 12.4), Vector3(0, 1.30, 0), Color(0.12, 0.22, 0.38))
+	# Open flatbed chassis rather than a solid blue slab
+	_add_box(trailer, Vector3(0.22, 0.34, 12.8), Vector3(-1.12, 1.05, 0), Color(0.10, 0.12, 0.14))
+	_add_box(trailer, Vector3(0.22, 0.34, 12.8), Vector3(1.12, 1.05, 0), Color(0.10, 0.12, 0.14))
+	_add_box(trailer, Vector3(2.25, 0.18, 0.32), Vector3(0, 1.22, -6.18), Color(0.18, 0.20, 0.21))
+	_add_box(trailer, Vector3(2.25, 0.18, 0.32), Vector3(0, 1.22, 6.18), Color(0.18, 0.20, 0.21))
+	for z in range(-5, 6):
+		_add_box(trailer, Vector3(2.05, 0.10, 0.12), Vector3(0, 1.20, float(z)), Color(0.24, 0.26, 0.27))
+	for side in [-1.0, 1.0]:
+		_add_box(trailer, Vector3(0.10, 0.48, 0.18), Vector3(side * 1.28, 0.95, -5.5), Color(0.78, 0.12, 0.06))
+		_add_box(trailer, Vector3(0.10, 0.48, 0.18), Vector3(side * 1.28, 0.95, 5.5), Color(0.78, 0.12, 0.06))
 	for x in [-1.18, 1.18]:
 		for z in [-4.4, -2.8, 3.5, 4.8]:
 			_add_wheel(trailer, Vector3(x, 0.62, z), 0.48)
@@ -201,9 +224,9 @@ func _build_vehicle() -> void:
 
 func _build_camera() -> void:
 	camera = Camera3D.new()
-	camera.position = Vector3(0, 7.2, 14.5)
-	camera.rotation_degrees = Vector3(-16, 0, 0)
-	camera.fov = 68
+	camera.position = Vector3(0, 8.8, 17.5)
+	camera.rotation_degrees = Vector3(-19, 0, 0)
+	camera.fov = 64
 	truck.add_child(camera)
 	camera.current = true
 
@@ -385,7 +408,7 @@ func _drive_vehicle(delta: float) -> void:
 		speed = move_toward(speed, 0.0, 3.0 * delta)
 
 func _update_camera(delta: float) -> void:
-	var target := Vector3(0, 7.2, 14.5) if camera_far else Vector3(0, 4.2, 8.0)
+	var target := Vector3(0, 8.8, 17.5) if camera_far else Vector3(0, 5.0, 9.5)
 	camera.position = camera.position.lerp(target, delta * 2.0)
 	camera.look_at(truck.to_global(Vector3(0, 1.6, -5.5)), Vector3.UP)
 
