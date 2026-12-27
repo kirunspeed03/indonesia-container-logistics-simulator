@@ -175,6 +175,15 @@ func _build_port_yard() -> void:
 	_add_label(self, "CONTAINER YARD  |  AREA PENUMPUKAN", Vector3(-18, 0.65, -40), 0.38, Color(1.0, 0.88, 0.48))
 	_add_label(self, "JALUR TRUK  |  TRUCK LANE", Vector3(12, 0.45, -30), 0.32, Color.WHITE)
 	_add_label(self, "AREA OPERASIONAL RTG", Vector3(8, 12.9, -49.0), 0.34, Color(1.0, 0.86, 0.35))
+	# Numbered container blocks and truck wayfinding signs across the yard.
+	_add_box(self, Vector3(8.0, 2.4, 0.22), Vector3(-22.0, 3.8, -54.0), Color(0.035, 0.16, 0.29))
+	_add_label(self, "BLOK M  |  MERATUS", Vector3(-22.0, 4.35, -53.82), 0.34, Color.WHITE)
+	_add_box(self, Vector3(8.0, 2.4, 0.22), Vector3(22.0, 3.8, -54.0), Color(0.035, 0.16, 0.29))
+	_add_label(self, "BLOK A  |  MAERSK / ONE", Vector3(22.0, 4.35, -53.82), 0.30, Color.WHITE)
+	_add_label(self, "IN GATE  ->", Vector3(-8.5, 0.55, -24.0), 0.34, Color(1.0, 0.88, 0.42))
+	_add_label(self, "<- OUT GATE", Vector3(8.5, 0.55, -24.0), 0.34, Color(1.0, 0.88, 0.42))
+	_add_label(self, "BATAS KECEPATAN 20 KM/JAM", Vector3(-29.0, 2.1, -36.0), 0.28, Color(1.0, 0.72, 0.18))
+	_add_label(self, "AREA STACKING KONTAINER  |  HATI-HATI ALAT BERAT", Vector3(0.0, 0.55, -91.0), 0.28, Color.WHITE)
 	world_markers.append(Vector3(0, 0, -47))
 
 func _build_warehouse() -> void:
@@ -211,6 +220,8 @@ func _build_warehouse() -> void:
 		_add_box(self, Vector3(0.10, 6.6, 0.10), Vector3(x, 3.45, -120.9), Color(0.28, 0.31, 0.32))
 	_add_label(self, "AREA BONGKAR MUAT  |  DOCK 01-03", Vector3(0, 5.95, -120.30), 0.38, Color(1.0, 0.84, 0.42))
 	_add_label(self, "DOCK 01  |  DOCK 02  |  DOCK 03", Vector3(0, 5.35, -120.28), 0.23, Color.WHITE)
+	_add_label(self, "PENERIMAAN  |  CEK DOKUMEN  |  AREA BONGKAR", Vector3(0, 4.55, -120.26), 0.19, Color(0.88, 0.92, 0.94))
+	_add_label(self, "WAJIB LAPOR KE PETUGAS GUDANG", Vector3(0, 0.95, -112.0), 0.25, Color.WHITE)
 	_add_label(self, "WAJIB KENAKAN APD  |  BATAS KECEPATAN 10 KM/JAM", Vector3(0, 0.65, -112.0), 0.25, Color(1.0, 0.78, 0.20))
 	world_markers.append(Vector3(0, 0, -116))
 
@@ -1036,6 +1047,8 @@ func _build_rtg(pos: Vector3) -> void:
 	_add_label(root, "PELINDO", Vector3(0, 12.55, -0.82), 0.7, Color.WHITE)
 	_add_label(root, "RUBBER TYRED GANTRY  |  RTG", Vector3(0, 11.95, -0.84), 0.25, Color(1.0, 0.86, 0.35))
 	_add_label(root, "TERMINAL PETI KEMAS SEMARANG", Vector3(0, 11.52, -0.84), 0.19, Color.WHITE)
+	_add_label(root, "KABIN OPERATOR", Vector3(8.6, 9.1, -1.18), 0.16, Color.WHITE)
+	_add_label(root, "NO. UNIT RTG-03", Vector3(-5.0, 10.0, -0.84), 0.18, Color(1.0, 0.86, 0.35))
 	# High-visibility hazard bands on lower legs.
 	for x in [-13.0, 13.0]:
 		for y in [1.0, 1.55, 2.10]:
