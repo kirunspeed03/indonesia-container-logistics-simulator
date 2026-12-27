@@ -154,6 +154,7 @@ func _build_roadside() -> void:
 
 func _build_vehicle() -> void:
 	truck = Node3D.new()
+	truck.name = "truck"
 	truck.position = Vector3(0, 0, 22)
 	add_child(truck)
 
