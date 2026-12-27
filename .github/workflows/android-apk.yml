@@ -10,10 +10,13 @@ on:
       - "scripts/**"
       - "tests/**"
       - ".github/workflows/android-apk.yml"
+  schedule:
+    # Daily at 00:00 WIB (17:00 UTC on the previous day).
+    - cron: '0 17 * * *'
   workflow_dispatch:
     inputs:
       build_apk:
-        description: "Build APK only after visual approval"
+        description: "I approve the final screenshots; build the Android APK"
         required: true
         type: boolean
         default: false
