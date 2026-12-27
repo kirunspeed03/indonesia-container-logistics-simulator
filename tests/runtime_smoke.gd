@@ -58,5 +58,17 @@ func _run_test() -> void:
 	if not await _save_view(camera, truck, Vector3(-8, 6.5, -9), "build/runtime-front.png"):
 		quit(1)
 		return
-	print("SMOKE TEST PASSED: active camera, scene objects, and three rendered viewpoints.")
+	# Freeze gameplay camera follow and capture the port/ship composition.
+	scene.set_process(false)
+	camera.global_position = Vector3(25, 22, -35)
+	camera.look_at(Vector3(25, 5, -70), Vector3.UP)
+	for i in range(12):
+		await process_frame
+	var port_image := get_root().get_texture().get_image()
+	if port_image == null or port_image.is_empty() or port_image.save_png("build/runtime-port.png") != OK:
+		push_error("SMOKE TEST FAILED: could not save port screenshot.")
+		quit(1)
+		return
+	print("SCREENSHOT: build/runtime-port.png")
+	print("SMOKE TEST PASSED: active camera, scene objects, and four rendered viewpoints.")
 	quit(0)
