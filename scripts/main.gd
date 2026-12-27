@@ -71,13 +71,13 @@ func _build_environment() -> void:
 	env.sky.sky_material = sky_mat
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.72, 0.78, 0.86)
-	env.ambient_light_energy = 0.65
+	env.ambient_light_energy = 0.48
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 1.05
 	env.tonemap_white = 6.0
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.66, 0.75, 0.80)
-	env.fog_density = 0.0018
+	env.fog_density = 0.0009
 	env.fog_sun_scatter = 0.12
 	world_env.environment = env
 	add_child(world_env)
@@ -86,7 +86,7 @@ func _build_environment() -> void:
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -28, 0)
-	sun.light_energy = 1.35
+	sun.light_energy = 1.08
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_max_distance = 110.0
@@ -304,9 +304,9 @@ func _build_vehicle() -> void:
 
 func _build_camera() -> void:
 	camera = Camera3D.new()
-	camera.position = Vector3(0, 8.8, 17.5)
-	camera.rotation_degrees = Vector3(-19, 0, 0)
-	camera.fov = 64
+	camera.position = Vector3(0, 5.8, 12.8)
+	camera.rotation_degrees = Vector3(-13, 0, 0)
+	camera.fov = 56
 	truck.add_child(camera)
 	camera.current = true
 
