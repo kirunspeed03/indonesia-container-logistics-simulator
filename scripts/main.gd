@@ -75,6 +75,8 @@ func _build_environment() -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	world_env.environment = env
 	add_child(world_env)
+	# Keep a simple fallback clear color if the mobile device cannot render the procedural sky.
+	RenderingServer.set_default_clear_color(Color(0.42, 0.68, 0.82, 1.0))
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -28, 0)
@@ -108,13 +110,13 @@ func _build_port_yard() -> void:
 	_add_box(self, Vector3(76, 0.14, 52), Vector3(0, 0.0, -48), Color(0.34, 0.36, 0.37))
 	# Stacked shipping containers along both sides of the yard
 	var colors := [Color(0.035, 0.18, 0.42), Color(0.68, 0.25, 0.07), Color(0.10, 0.36, 0.32)]
-	for i in range(9):
-		var x := -30.0 + float(i % 3) * 4.0
-		var z := -65.0 + float(i / 3) * 7.0
+	for i in range(6):
+		var x := -27.0 + float(i % 3) * 5.0
+		var z := -65.0 + float(i / 3) * 9.0
 		_make_container(self, Vector3(x, 0.0, z), colors[i % colors.size()], "MERATUS")
-	for i in range(8):
-		var x := 19.0 + float(i % 2) * 4.0
-		var z := -63.0 + float(i / 2) * 8.0
+	for i in range(4):
+		var x := 20.0 + float(i % 2) * 5.0
+		var z := -63.0 + float(i / 2) * 10.0
 		_make_container(self, Vector3(x, 0.0, z), colors[(i + 1) % colors.size()], "MAERSK" if i % 2 == 0 else "ONE")
 	_build_rtg(Vector3(4, 0, -50))
 	_build_reach_stacker(Vector3(-18, 0, -43))
@@ -594,8 +596,8 @@ func _make_container(parent: Node3D, pos: Vector3, color: Color, brand_name: Str
 	_add_box(root, Vector3(2.48, 2.58, 12.1), Vector3(0, 1.29, 0), color)
 	# Corrugated side ribs and corner castings
 	for side in [-1.0, 1.0]:
-		for i in range(31):
-			var z := -5.85 + float(i) * 0.39
+		for i in range(13):
+			var z := -5.7 + float(i) * 0.95
 			_add_box(root, Vector3(0.07, 2.42, 0.075), Vector3(side * 1.255, 1.29, z), color.lightened(0.16))
 	for x in [-1.22, 1.22]:
 		for z in [-5.98, 5.98]:
@@ -669,7 +671,7 @@ func _build_ship(pos: Vector3) -> void:
 	add_child(root)
 	_add_box(root, Vector3(22, 3.2, 48), Vector3(0, 1.8, 0), Color(0.045, 0.12, 0.20))
 	_add_box(root, Vector3(18, 1.0, 34), Vector3(0, 4.0, 1), Color(0.48, 0.12, 0.08))
-	for i in range(5):
+	for i in range(3):
 		var col := [Color(0.04, 0.22, 0.48), Color(0.72, 0.28, 0.08), Color(0.08, 0.36, 0.30)][i % 3]
 		_make_container(root, Vector3(-7.0 + float(i % 3) * 7.0, 4.6, -12.0 + float(i / 3) * 11.0), col, "ONE")
 
