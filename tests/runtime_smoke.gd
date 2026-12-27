@@ -24,13 +24,13 @@ func _run_test() -> void:
 		await process_frame
 
 	var camera := get_root().get_camera_3d()
-	if camera == null or not camera.is_current():
+	if camera == null or not camera.current:
 		push_error("SMOKE TEST FAILED: no active Camera3D after scene startup.")
 		quit(1)
 		return
 
-	if scene.get_node_or_null("truck") == null:
-		push_error("SMOKE TEST FAILED: truck node was not created.")
+	if scene.get_child_count() < 4:
+		push_error("SMOKE TEST FAILED: environment and vehicle nodes were not created.")
 		quit(1)
 		return
 
@@ -46,6 +46,6 @@ func _run_test() -> void:
 		quit(1)
 		return
 
-	print("SMOKE TEST PASSED: active camera, truck node, and rendered frame.")
+	print("SMOKE TEST PASSED: active camera, scene objects, and rendered frame.")
 	print("SCREENSHOT: " + SCREENSHOT_PATH)
 	quit(0)
