@@ -49,6 +49,8 @@ func _run_test() -> void:
 		push_error("SMOKE TEST FAILED: environment and vehicle nodes were not created.")
 		quit(1)
 		return
+	# Freeze gameplay camera follow while collecting deterministic inspection angles.
+	scene.set_process(false)
 	if not await _save_view(camera, truck, Vector3(0, 8.8, 17.5), "build/runtime-rear.png"):
 		quit(1)
 		return
