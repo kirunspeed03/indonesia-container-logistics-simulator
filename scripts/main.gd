@@ -271,7 +271,7 @@ func _build_vehicle() -> void:
 	_add_box(truck, Vector3(2.28, 0.09, 0.10), Vector3(0, 1.20, -1.58), Color(0.58, 0.61, 0.62))
 	_add_box(truck, Vector3(0.62, 0.035, 0.045), Vector3(-0.42, 2.00, -1.515), Color(0.10, 0.12, 0.14))
 	_add_box(truck, Vector3(0.62, 0.035, 0.045), Vector3(0.42, 2.00, -1.515), Color(0.10, 0.12, 0.14))
-	_add_box(truck, Vector3(2.35, 1.65, 2.15), Vector3(0, 2.05, -0.35), Color(0.88, 0.90, 0.89))
+	_add_cab_shell(truck)
 	_add_box(truck, Vector3(2.08, 0.76, 0.10), Vector3(0, 2.38, -1.45), Color(0.10, 0.22, 0.30))
 	_add_quad(truck, Vector3(-1.02, 1.96, -1.515), Vector3(1.02, 1.96, -1.515), Vector3(0.94, 2.78, -1.245), Vector3(-0.94, 2.78, -1.245), Color(0.055, 0.16, 0.22))
 	_add_box(truck, Vector3(2.38, 0.32, 0.18), Vector3(0, 1.35, -1.52), Color(0.17, 0.19, 0.21))
@@ -793,6 +793,38 @@ func _panel_style(color: Color) -> StyleBoxFlat:
 	style.content_margin_top = 7
 	style.content_margin_bottom = 7
 	return style
+
+func _add_cab_shell(parent: Node3D) -> MeshInstance3D:
+	# Faceted cab shell with a sloped windscreen, tapered roof and inset rear wall.
+	var p := {
+		"lf": Vector3(-1.17, 1.22, -1.42), "rf": Vector3(1.17, 1.22, -1.42),
+		"lr": Vector3(-1.17, 1.22, 0.74), "rr": Vector3(1.17, 1.22, 0.74),
+		"ltf": Vector3(-1.08, 2.88, -1.12), "rtf": Vector3(1.08, 2.88, -1.12),
+		"ltr": Vector3(-1.08, 2.88, 0.55), "rtr": Vector3(1.08, 2.88, 0.55)
+	}
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.88, 0.90, 0.89)
+	mat.roughness = 0.38
+	mat.metallic = 0.08
+	st.set_material(mat)
+	var faces := [
+		[p.lf, p.lr, p.rr, p.rf],
+		[p.ltf, p.rtf, p.rtr, p.ltr],
+		[p.lf, p.rf, p.rtf, p.ltf],
+		[p.lr, p.ltr, p.rtr, p.rr],
+		[p.lf, p.ltf, p.ltr, p.lr],
+		[p.rf, p.rr, p.rtr, p.rtf]
+	]
+	for face in faces:
+		st.add_vertex(face[0]); st.add_vertex(face[1]); st.add_vertex(face[2])
+		st.add_vertex(face[0]); st.add_vertex(face[2]); st.add_vertex(face[3])
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	parent.add_child(mi)
+	return mi
 
 func _add_quad(parent: Node3D, a: Vector3, b: Vector3, c: Vector3, d: Vector3, color: Color) -> MeshInstance3D:
 	var surface := SurfaceTool.new()
