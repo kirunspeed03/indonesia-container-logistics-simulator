@@ -5,9 +5,9 @@ const MAIN_SCENE := "res://scenes/Main.tscn"
 func _initialize() -> void:
 	call_deferred("_run_test")
 
-func _save_view(camera: Camera3D, truck: Node3D, local_position: Vector3, file_path: String) -> bool:
+func _save_view(camera: Camera3D, truck: Node3D, local_position: Vector3, look_target: Vector3, file_path: String) -> bool:
 	camera.global_position = truck.to_global(local_position)
-	camera.look_at(truck.to_global(Vector3(0, 1.7, 0)), Vector3.UP)
+	camera.look_at(truck.to_global(look_target), Vector3.UP)
 	for i in range(12):
 		await process_frame
 	var image := get_root().get_texture().get_image()
@@ -54,16 +54,18 @@ func _run_test() -> void:
 	scene.set_process(false)
 	truck.position = Vector3(0, 0, -8)
 	scene.set("cargo_loaded", true)
+	scene.set("mission_step", 2)
 	scene.call("_attach_container")
+	scene.call("_update_hud")
 	for i in range(100):
 		await process_frame
-	if not await _save_view(camera, truck, Vector3(3.8, 5.0, 16.0), "build/runtime-rear.png"):
+	if not await _save_view(camera, truck, Vector3(9.0, 5.2, 8.0), Vector3(0.0, 1.8, 0.0), "build/runtime-rear.png"):
 		quit(1)
 		return
-	if not await _save_view(camera, truck, Vector3(10.5, 5.0, 5.5), "build/runtime-side.png"):
+	if not await _save_view(camera, truck, Vector3(-10.0, 5.0, 3.0), Vector3(0.0, 1.8, 0.5), "build/runtime-side.png"):
 		quit(1)
 		return
-	if not await _save_view(camera, truck, Vector3(-8.5, 5.0, -8.0), "build/runtime-front.png"):
+	if not await _save_view(camera, truck, Vector3(0.0, 4.5, -10.5), Vector3(0.0, 1.8, 2.0), "build/runtime-front.png"):
 		quit(1)
 		return
 	# Freeze gameplay camera follow and capture the port/ship composition.
