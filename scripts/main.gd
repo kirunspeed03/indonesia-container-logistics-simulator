@@ -11,6 +11,7 @@ const ROLLING_DRAG := 1.8
 
 var truck: Node3D
 var trailer: Node3D
+var trailer_pivot: Node3D
 var camera: Camera3D
 var speed := 0.0
 var steer_input := 0.0
@@ -53,6 +54,7 @@ func _process(delta: float) -> void:
 	_drive_vehicle(delta)
 	_update_camera(delta)
 	_animate_wheels(delta)
+	_animate_trailer_articulation(delta)
 	_update_hud()
 
 func _build_environment() -> void:
@@ -180,9 +182,12 @@ func _build_vehicle() -> void:
 			_add_wheel(truck, Vector3(x, 0.62, z), 0.55)
 	_add_box(truck, Vector3(0.16, 0.16, 0.16), Vector3(0, 1.12, 5.4), Color(0.65, 0.65, 0.62))
 
+	trailer_pivot = Node3D.new()
+	truck.add_child(trailer_pivot)
+	trailer_pivot.position = Vector3(0, 1.05, 5.4)
 	trailer = Node3D.new()
-	truck.add_child(trailer)
-	trailer.position = Vector3(0, 0, 6.0)
+	trailer_pivot.add_child(trailer)
+	trailer.position = Vector3(0, -1.05, 0.6)
 	_add_box(trailer, Vector3(2.55, 0.34, 12.8), Vector3(0, 1.05, 0), Color(0.06, 0.16, 0.34))
 	_add_box(trailer, Vector3(2.45, 0.18, 12.4), Vector3(0, 1.30, 0), Color(0.12, 0.22, 0.38))
 	for x in [-1.18, 1.18]:
@@ -364,8 +369,18 @@ func _animate_wheels(delta: float) -> void:
 	for wheel in wheel_nodes:
 		wheel.rotate_x(speed * delta * 0.7)
 
+func _animate_trailer_articulation(delta: float) -> void:
+	if not is_instance_valid(trailer_pivot):
+		return
+	var articulation := clampf(-steer_input * clampf(absf(speed) / 10.0, 0.0, 1.0) * 0.32, -0.32, 0.32)
+	trailer_pivot.rotation.y = lerp_angle(trailer_pivot.rotation.y, articulation, clampf(delta * 2.8, 0.0, 1.0))
+
 func _perform_action() -> void:
 	var z := truck.global_position.z
+	if mission_step == 1 or mission_step == 2:
+		if absf(speed) > 0.8:
+			hint_label.text = "Berhenti penuh sebelum proses muat atau bongkar."
+			return
 	if mission_step == 0:
 		if absf(z - 22.0) < 15.0:
 			mission_step = 1
@@ -384,10 +399,14 @@ func _perform_action() -> void:
 		if absf(z - (-116.0)) < 17.0 and absf(truck.global_position.x) < 12.0:
 			cargo_loaded = false
 			if is_instance_valid(container_node):
-				container_node.queue_free()
+				var unloading_tween := create_tween()
+				unloading_tween.set_trans(Tween.TRANS_QUAD)
+				unloading_tween.set_ease(Tween.EASE_IN)
+				unloading_tween.tween_property(container_node, "position:y", 5.0, 1.5)
+				unloading_tween.tween_callback(container_node.queue_free)
 			mission_step = 3
 			money += 2750000
-			hint_label.text = "Bongkar selesai. Pembayaran pekerjaan masuk."
+			hint_label.text = "Bongkar selesai. Kontainer diturunkan. Pembayaran pekerjaan masuk."
 		else:
 			hint_label.text = "Parkir di area penerimaan Gudang Cipta Padang Berlian."
 	elif mission_step == 3:
@@ -401,8 +420,12 @@ func _perform_action() -> void:
 func _attach_container() -> void:
 	if is_instance_valid(container_node):
 		container_node.queue_free()
-	container_node = _make_container(trailer, Vector3(0, 1.45, 0), Color(0.035, 0.19, 0.43), "MERATUS")
+	container_node = _make_container(trailer, Vector3(0, 4.8, 0), Color(0.035, 0.19, 0.43), "MERATUS")
 	container_node.scale = Vector3(1.0, 1.0, 1.0)
+	var loading_tween := create_tween()
+	loading_tween.set_trans(Tween.TRANS_QUAD)
+	loading_tween.set_ease(Tween.EASE_IN_OUT)
+	loading_tween.tween_property(container_node, "position:y", 1.45, 1.6)
 
 func _update_hud() -> void:
 	if not is_instance_valid(job_label):
