@@ -1,124 +1,560 @@
 extends Node3D
 
+# Indonesia Container Logistics Simulator - playable vertical slice
+# Procedural 3D assets are used so the project remains offline and self-contained.
+
+const MAX_FORWARD_SPEED := 25.0
+const MAX_REVERSE_SPEED := 7.0
+const ACCELERATION := 8.5
+const BRAKING := 17.0
+const ROLLING_DRAG := 1.8
+
 var truck: Node3D
+var trailer: Node3D
+var camera: Camera3D
 var speed := 0.0
-var steering := 0.0
-var job_step := 0
+var steer_input := 0.0
+var throttle_input := 0.0
+var brake_input := 0.0
+var camera_far := true
+var mission_step := 0
+var cargo_loaded := false
+var money := 125750000
+var fuel := 78.0
 var job_label: Label
 var speed_label: Label
-const MAX_SPEED := 18.0
+var gear_label: Label
+var money_label: Label
+var fuel_label: Label
+var destination_label: Label
+var hint_label: Label
+var minimap_dot: ColorRect
+var action_button: Button
+var horn_label: Label
+var world_markers: Array[Vector3] = []
+var wheel_nodes: Array[MeshInstance3D] = []
+var container_node: Node3D
+var mission_names := [
+	"Terima SPK di Garasi Giovindo",
+	"Menuju Container Yard Pelindo",
+	"Antar kontainer ke Gudang CPB",
+	"Pekerjaan selesai"
+]
 
 func _ready() -> void:
-	_build_world()
-	_build_ui()
-	_update_job()
-
-func _build_world() -> void:
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-55, -25, 0)
-	add_child(sun)
-	var ground := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(180, 180)
-	ground.mesh = plane
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.24, 0.34, 0.25)
-	ground.material_override = mat
-	add_child(ground)
-	for x in range(-3, 4):
-		for z in range(-3, 4):
-			var box := MeshInstance3D.new()
-			var mesh := BoxMesh.new()
-			mesh.size = Vector3(8, 0.2, 8)
-			box.mesh = mesh
-			box.position = Vector3(x * 10, 0.1, z * 10)
-			var bm := StandardMaterial3D.new()
-			bm.albedo_color = Color(0.38, 0.40, 0.42)
-			box.material_override = bm
-			add_child(box)
-	truck = Node3D.new()
-	add_child(truck)
-	_make_box(truck, Vector3(2.2, 1.1, 3.2), Vector3(0, 1.1, 0), Color(0.82, 0.12, 0.08))
-	_make_box(truck, Vector3(2.0, 1.4, 1.5), Vector3(0, 2.1, 0.5), Color(0.88, 0.88, 0.84))
-	_make_box(truck, Vector3(2.4, 0.6, 7.5), Vector3(0, 1.0, -6.0), Color(0.16, 0.18, 0.2))
-	_make_box(truck, Vector3(2.35, 2.5, 6.0), Vector3(0, 2.5, -6.0), Color(0.08, 0.28, 0.58))
-	var cam := Camera3D.new()
-	cam.position = Vector3(0, 7, 13)
-	cam.rotation_degrees = Vector3(-18, 0, 0)
-	truck.add_child(cam)
-	cam.current = true
-	for i in range(8):
-		var c := Node3D.new()
-		add_child(c)
-		_make_box(c, Vector3(6, 2.6, 2.5), Vector3(0, 1.3, 0), [Color(0.75,0.2,0.1),Color(0.1,0.35,0.7),Color(0.8,0.65,0.1)][i%3])
-		c.position = Vector3(-28 + (i%4)*18, 0, -24 - int(i/4)*14)
-
-func _make_box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> void:
-	var m := MeshInstance3D.new()
-	var b := BoxMesh.new()
-	b.size = size
-	m.mesh = b
-	m.position = pos
-	var s := StandardMaterial3D.new()
-	s.albedo_color = color
-	m.material_override = s
-	parent.add_child(m)
-
-func _build_ui() -> void:
-	var layer := CanvasLayer.new()
-	add_child(layer)
-	var panel := PanelContainer.new()
-	panel.position = Vector2(16, 16)
-	panel.custom_minimum_size = Vector2(290, 86)
-	layer.add_child(panel)
-	var col := VBoxContainer.new()
-	panel.add_child(col)
-	job_label = Label.new()
-	col.add_child(job_label)
-	speed_label = Label.new()
-	col.add_child(speed_label)
-	var controls := HBoxContainer.new()
-	controls.anchor_top = 1
-	controls.anchor_bottom = 1
-	controls.offset_top = -90
-	controls.offset_bottom = -20
-	controls.offset_left = 12
-	controls.offset_right = -12
-	layer.add_child(controls)
-	_add_button(controls, "KIRI", "left")
-	_add_button(controls, "REM", "brake")
-	_add_button(controls, "GAS", "gas")
-	_add_button(controls, "KANAN", "right")
-	_add_button(controls, "AKSI", "action")
-
-func _add_button(parent: HBoxContainer, title: String, action: String) -> void:
-	var b := Button.new()
-	b.text = title
-	b.custom_minimum_size = Vector2(70, 64)
-	b.pressed.connect(func(): _button_action(action))
-	parent.add_child(b)
-
-func _button_action(action: String) -> void:
-	match action:
-		"left": steering = -1.0
-		"right": steering = 1.0
-		"gas": speed = minf(speed + 2.0, MAX_SPEED)
-		"brake": speed = maxf(speed - 4.0, 0.0)
-		"action":
-			job_step = (job_step + 1) % 4
-			_update_job()
-	if action == "left" or action == "right":
-		await get_tree().create_timer(0.25).timeout
-		steering = 0.0
-
-func _update_job() -> void:
-	var steps := ["JOB: Kantor - ambil SPK", "JOB: Cari kontainer di yard", "JOB: Antar ke gudang", "JOB: Selesai - tekan AKSI untuk job baru"]
-	job_label.text = steps[job_step]
+	_build_environment()
+	_build_vehicle()
+	_build_camera()
+	_build_hud()
+	_update_hud()
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
 func _process(delta: float) -> void:
-	if truck:
-		truck.position.z -= speed * delta
-		truck.rotation.y = lerpf(truck.rotation.y, steering * 0.22, delta * 3.0)
-		speed = move_toward(speed, 0.0, delta * 0.5)
-	if speed_label:
-		speed_label.text = "Kecepatan: %d km/jam" % int(speed * 5.0)
+	_drive_vehicle(delta)
+	_update_camera(delta)
+	_animate_wheels(delta)
+	_update_hud()
+
+func _build_environment() -> void:
+	var world_env := WorldEnvironment.new()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.sky = Sky.new()
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color(0.12, 0.42, 0.78)
+	sky_mat.sky_horizon_color = Color(0.62, 0.79, 0.91)
+	sky_mat.ground_bottom_color = Color(0.18, 0.22, 0.20)
+	sky_mat.ground_horizon_color = Color(0.55, 0.62, 0.58)
+	env.sky.sky_material = sky_mat
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.72, 0.78, 0.86)
+	env.ambient_light_energy = 0.65
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	world_env.environment = env
+	add_child(world_env)
+
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-48, -28, 0)
+	sun.light_energy = 1.15
+	sun.shadow_enabled = true
+	add_child(sun)
+
+	_add_box(self, Vector3(260, 0.3, 260), Vector3(0, -0.25, -45), Color(0.22, 0.34, 0.25))
+	_add_box(self, Vector3(18, 0.16, 190), Vector3(0, 0.0, -45), Color(0.20, 0.21, 0.22))
+	# Road shoulders and lane markings
+	_add_box(self, Vector3(0.22, 0.025, 185), Vector3(-8.2, 0.10, -45), Color(0.92, 0.88, 0.72))
+	_add_box(self, Vector3(0.22, 0.025, 185), Vector3(8.2, 0.10, -45), Color(0.92, 0.88, 0.72))
+	for z in range(-135, 50, 10):
+		_add_box(self, Vector3(0.16, 0.03, 4.5), Vector3(0, 0.11, float(z)), Color(0.95, 0.91, 0.72))
+
+	_build_office()
+	_build_port_yard()
+	_build_warehouse()
+	_build_roadside()
+
+func _build_office() -> void:
+	_add_box(self, Vector3(17, 4.8, 9), Vector3(-13, 2.4, 19), Color(0.83, 0.84, 0.82))
+	_add_box(self, Vector3(17.4, 0.35, 9.4), Vector3(-13, 4.95, 19), Color(0.10, 0.19, 0.30))
+	_add_box(self, Vector3(7.5, 2.1, 0.18), Vector3(-13, 3.1, 14.38), Color(0.07, 0.27, 0.48))
+	_add_label(self, "GIOVINDO BERKAT ABADI", Vector3(-13, 4.0, 14.2), 0.55, Color.WHITE)
+	_add_box(self, Vector3(22, 0.12, 14), Vector3(-13, 0.05, 29), Color(0.30, 0.31, 0.31))
+	_add_label(self, "GARASI & KANTOR OPERASIONAL", Vector3(-13, 0.3, 35), 0.45, Color(1.0, 0.83, 0.22))
+	world_markers.append(Vector3(0, 0, 20))
+
+func _build_port_yard() -> void:
+	_add_box(self, Vector3(76, 0.14, 52), Vector3(0, 0.0, -48), Color(0.34, 0.36, 0.37))
+	# Stacked shipping containers along both sides of the yard
+	var colors := [Color(0.035, 0.18, 0.42), Color(0.68, 0.25, 0.07), Color(0.10, 0.36, 0.32)]
+	for i in range(9):
+		var x := -30.0 + float(i % 3) * 4.0
+		var z := -65.0 + float(i / 3) * 7.0
+		_make_container(self, Vector3(x, 0.0, z), colors[i % colors.size()], "MERATUS")
+	for i in range(8):
+		var x := 19.0 + float(i % 2) * 4.0
+		var z := -63.0 + float(i / 2) * 8.0
+		_make_container(self, Vector3(x, 0.0, z), colors[(i + 1) % colors.size()], "MAERSK" if i % 2 == 0 else "ONE")
+	_build_rtg(Vector3(4, 0, -50))
+	_build_ship(Vector3(45, 0, -75))
+	_add_box(self, Vector3(5.5, 0.12, 5.5), Vector3(0, 0.14, -47), Color(0.12, 0.50, 0.20))
+	_add_label(self, "AREA PENGAMBILAN KONTAINER", Vector3(0, 0.5, -42), 0.55, Color.WHITE)
+	world_markers.append(Vector3(0, 0, -47))
+
+func _build_warehouse() -> void:
+	_add_box(self, Vector3(30, 0.18, 22), Vector3(0, 0.0, -116), Color(0.36, 0.37, 0.38))
+	_add_box(self, Vector3(24, 7.5, 14), Vector3(0, 3.8, -128), Color(0.69, 0.70, 0.68))
+	_add_box(self, Vector3(25, 0.5, 15), Vector3(0, 7.7, -128), Color(0.12, 0.18, 0.23))
+	_add_box(self, Vector3(9, 5.2, 0.2), Vector3(0, 2.8, -120.85), Color(0.16, 0.20, 0.23))
+	_add_box(self, Vector3(10, 0.3, 0.25), Vector3(0, 5.55, -120.7), Color(0.83, 0.47, 0.12))
+	_add_label(self, "PT CIPTA PADANG BERLIAN", Vector3(0, 6.2, -120.45), 0.75, Color.WHITE)
+	_add_label(self, "GUDANG PENERIMAAN & BONGKAR", Vector3(0, 1.0, -120.35), 0.42, Color(1.0, 0.85, 0.35))
+	# Warehouse steel roof trusses and side columns
+	for x in [-11.0, -5.5, 5.5, 11.0]:
+		_add_box(self, Vector3(0.28, 7.5, 0.28), Vector3(x, 3.8, -128), Color(0.22, 0.25, 0.27))
+	world_markers.append(Vector3(0, 0, -116))
+
+func _build_roadside() -> void:
+	for z in [-10.0, -30.0, -88.0, -102.0]:
+		_add_box(self, Vector3(0.4, 3.8, 0.4), Vector3(-10.5, 1.9, z), Color(0.30, 0.32, 0.34))
+		_add_box(self, Vector3(0.4, 3.8, 0.4), Vector3(10.5, 1.9, z), Color(0.30, 0.32, 0.34))
+	_add_label(self, "PELABUHAN SEMARANG - TERMINAL PETI KEMAS", Vector3(0, 5.5, -25), 0.58, Color(0.95, 0.92, 0.78))
+
+func _build_vehicle() -> void:
+	truck = Node3D.new()
+	truck.position = Vector3(0, 0, 22)
+	add_child(truck)
+
+	# White Isuzu Giga-style tractor cab, bumper, grille and glazing
+	_add_box(truck, Vector3(2.45, 0.58, 2.65), Vector3(0, 1.05, -0.15), Color(0.12, 0.14, 0.16))
+	_add_box(truck, Vector3(2.35, 1.65, 2.15), Vector3(0, 2.05, -0.35), Color(0.88, 0.90, 0.89))
+	_add_box(truck, Vector3(2.08, 0.76, 0.10), Vector3(0, 2.38, -1.45), Color(0.10, 0.22, 0.30))
+	_add_box(truck, Vector3(2.38, 0.32, 0.18), Vector3(0, 1.35, -1.52), Color(0.17, 0.19, 0.21))
+	_add_box(truck, Vector3(1.30, 0.18, 0.12), Vector3(0, 1.78, -1.57), Color(0.09, 0.11, 0.13))
+	_add_box(truck, Vector3(0.42, 0.22, 0.08), Vector3(-0.82, 1.55, -1.58), Color(1.0, 0.88, 0.55))
+	_add_box(truck, Vector3(0.42, 0.22, 0.08), Vector3(0.82, 1.55, -1.58), Color(1.0, 0.88, 0.55))
+	_add_box(truck, Vector3(0.12, 0.85, 0.16), Vector3(-1.24, 2.25, -0.35), Color(0.12, 0.13, 0.14))
+	_add_box(truck, Vector3(0.12, 0.85, 0.16), Vector3(1.24, 2.25, -0.35), Color(0.12, 0.13, 0.14))
+	_add_box(truck, Vector3(0.16, 0.12, 1.0), Vector3(-1.45, 2.95, -0.4), Color(0.16, 0.17, 0.18))
+	_add_box(truck, Vector3(0.16, 0.12, 1.0), Vector3(1.45, 2.95, -0.4), Color(0.16, 0.17, 0.18))
+	_add_box(truck, Vector3(0.32, 0.14, 0.32), Vector3(-1.18, 1.05, -1.1), Color(0.95, 0.88, 0.64))
+	_add_box(truck, Vector3(0.32, 0.14, 0.32), Vector3(1.18, 1.05, -1.1), Color(0.95, 0.88, 0.64))
+	_add_label(truck, "GIGA  GVR", Vector3(0, 1.95, -1.62), 0.30, Color(0.10, 0.13, 0.16))
+
+	# Chassis and fifth-wheel coupling
+	_add_box(truck, Vector3(1.65, 0.38, 5.6), Vector3(0, 0.95, 2.7), Color(0.13, 0.15, 0.17))
+	_add_box(truck, Vector3(1.9, 0.13, 0.85), Vector3(0, 1.22, 4.0), Color(0.30, 0.31, 0.32))
+	for x in [-1.12, 1.12]:
+		for z in [-1.0, 2.5, 4.3]:
+			_add_wheel(truck, Vector3(x, 0.62, z), 0.55)
+	_add_box(truck, Vector3(0.16, 0.16, 0.16), Vector3(0, 1.12, 5.4), Color(0.65, 0.65, 0.62))
+
+	trailer = Node3D.new()
+	truck.add_child(trailer)
+	trailer.position = Vector3(0, 0, 6.0)
+	_add_box(trailer, Vector3(2.55, 0.34, 12.8), Vector3(0, 1.05, 0), Color(0.06, 0.16, 0.34))
+	_add_box(trailer, Vector3(2.45, 0.18, 12.4), Vector3(0, 1.30, 0), Color(0.12, 0.22, 0.38))
+	for x in [-1.18, 1.18]:
+		for z in [-4.4, -2.8, 3.5, 4.8]:
+			_add_wheel(trailer, Vector3(x, 0.62, z), 0.48)
+	_add_box(trailer, Vector3(2.55, 0.18, 0.18), Vector3(0, 0.65, 6.25), Color(0.92, 0.15, 0.08))
+	_add_box(trailer, Vector3(2.55, 0.18, 0.18), Vector3(0, 0.65, -6.25), Color(0.92, 0.15, 0.08))
+
+func _build_camera() -> void:
+	camera = Camera3D.new()
+	camera.position = Vector3(0, 7.2, 14.5)
+	camera.rotation_degrees = Vector3(-16, 0, 0)
+	camera.fov = 68
+	truck.add_child(camera)
+	camera.current = true
+
+func _build_hud() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+
+	var top := PanelContainer.new()
+	top.position = Vector2(14, 12)
+	top.custom_minimum_size = Vector2(390, 104)
+	top.add_theme_stylebox_override("panel", _panel_style(Color(0.035, 0.08, 0.13, 0.88)))
+	layer.add_child(top)
+	var top_col := VBoxContainer.new()
+	top_col.add_theme_constant_override("separation", 3)
+	top.add_child(top_col)
+	var brand := Label.new()
+	brand.text = "GIOVINDO BERKAT ABADI  |  CONTAINER FORWARDING"
+	brand.add_theme_font_size_override("font_size", 15)
+	brand.add_theme_color_override("font_color", Color(1.0, 0.82, 0.28))
+	top_col.add_child(brand)
+	job_label = Label.new()
+	job_label.add_theme_font_size_override("font_size", 17)
+	top_col.add_child(job_label)
+	destination_label = Label.new()
+	destination_label.add_theme_font_size_override("font_size", 14)
+	top_col.add_child(destination_label)
+
+	var stats := PanelContainer.new()
+	stats.anchor_left = 1.0
+	stats.anchor_right = 1.0
+	stats.offset_left = -235
+	stats.offset_right = -14
+	stats.offset_top = 12
+	stats.offset_bottom = 90
+	stats.add_theme_stylebox_override("panel", _panel_style(Color(0.035, 0.08, 0.13, 0.88)))
+	layer.add_child(stats)
+	var stats_col := VBoxContainer.new()
+	stats.add_child(stats_col)
+	money_label = Label.new()
+	fuel_label = Label.new()
+	gear_label = Label.new()
+	for label in [money_label, fuel_label, gear_label]:
+		label.add_theme_font_size_override("font_size", 15)
+		stats_col.add_child(label)
+
+	var map_panel := PanelContainer.new()
+	map_panel.anchor_left = 1.0
+	map_panel.anchor_right = 1.0
+	map_panel.anchor_top = 1.0
+	map_panel.anchor_bottom = 1.0
+	map_panel.offset_left = -190
+	map_panel.offset_right = -14
+	map_panel.offset_top = -145
+	map_panel.offset_bottom = -14
+	map_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.04, 0.10, 0.14, 0.90)))
+	layer.add_child(map_panel)
+	var map_col := VBoxContainer.new()
+	map_panel.add_child(map_col)
+	var map_title := Label.new()
+	map_title.text = "  PETA LOKASI"
+	map_title.add_theme_font_size_override("font_size", 14)
+	map_col.add_child(map_title)
+	var map_text := Label.new()
+	map_text.name = "MapText"
+	map_text.text = "GARASI  •  PELINDO  •  GUDANG"
+	map_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	map_text.add_theme_font_size_override("font_size", 12)
+	map_col.add_child(map_text)
+	hint_label = Label.new()
+	hint_label.text = "Ikuti penunjuk tujuan"
+	hint_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
+	map_col.add_child(hint_label)
+
+	# Steering and pedals are large touch targets, with hold-to-use input.
+	var left_btn := _make_control_button(layer, "◀", Vector2(16, -118), Vector2(88, 88), true)
+	left_btn.button_down.connect(func(): steer_input = -1.0)
+	left_btn.button_up.connect(func(): if steer_input < 0.0: steer_input = 0.0)
+	var right_btn := _make_control_button(layer, "▶", Vector2(112, -118), Vector2(88, 88), true)
+	right_btn.button_down.connect(func(): steer_input = 1.0)
+	right_btn.button_up.connect(func(): if steer_input > 0.0: steer_input = 0.0)
+
+	var brake_btn := _make_control_button(layer, "REM", Vector2(-190, -118), Vector2(78, 92), false)
+	brake_btn.button_down.connect(func(): brake_input = 1.0)
+	brake_btn.button_up.connect(func(): brake_input = 0.0)
+	var gas_btn := _make_control_button(layer, "GAS", Vector2(-100, -118), Vector2(78, 92), false)
+	gas_btn.button_down.connect(func(): throttle_input = 1.0)
+	gas_btn.button_up.connect(func(): throttle_input = 0.0)
+
+	var action := _make_control_button(layer, "AKSI", Vector2(-100, -222), Vector2(78, 62), false)
+	action.pressed.connect(_perform_action)
+	action_button = action
+	var horn := _make_control_button(layer, "KLAKSON", Vector2(16, -222), Vector2(88, 62), false)
+	horn.pressed.connect(_horn)
+	var cam_btn := _make_control_button(layer, "KAMERA", Vector2(112, -222), Vector2(88, 62), false)
+	cam_btn.pressed.connect(_toggle_camera)
+
+	speed_label = Label.new()
+	speed_label.anchor_left = 0.5
+	speed_label.anchor_right = 0.5
+	speed_label.anchor_top = 1.0
+	speed_label.anchor_bottom = 1.0
+	speed_label.offset_left = -85
+	speed_label.offset_right = 85
+	speed_label.offset_top = -82
+	speed_label.offset_bottom = -48
+	speed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	speed_label.add_theme_font_size_override("font_size", 24)
+	speed_label.add_theme_color_override("font_color", Color.WHITE)
+	layer.add_child(speed_label)
+
+	horn_label = Label.new()
+	horn_label.anchor_left = 0.5
+	horn_label.anchor_right = 0.5
+	horn_label.offset_left = -100
+	horn_label.offset_right = 100
+	horn_label.offset_top = 120
+	horn_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	horn_label.add_theme_font_size_override("font_size", 18)
+	horn_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.30))
+	layer.add_child(horn_label)
+
+func _drive_vehicle(delta: float) -> void:
+	if throttle_input > 0.0:
+		speed = move_toward(speed, MAX_FORWARD_SPEED, ACCELERATION * delta)
+	elif brake_input > 0.0:
+		if speed > 0.5:
+			speed = move_toward(speed, 0.0, BRAKING * delta)
+		else:
+			speed = move_toward(speed, -MAX_REVERSE_SPEED, ACCELERATION * 0.55 * delta)
+	else:
+		speed = move_toward(speed, 0.0, ROLLING_DRAG * delta)
+
+	var steer_factor := clampf(absf(speed) / 8.0, 0.15, 1.0)
+	truck.rotation.y = lerp_angle(truck.rotation.y, -steer_input * 0.42, delta * 2.2)
+	var direction := -truck.global_basis.z
+	truck.global_position += direction * speed * delta
+	truck.global_position.x += steer_input * steer_factor * absf(speed) * 0.10 * delta
+	truck.global_position.x = clampf(truck.global_position.x, -7.0, 7.0)
+	fuel = maxf(0.0, fuel - absf(speed) * delta * 0.0008)
+
+func _update_camera(delta: float) -> void:
+	var target := Vector3(0, 7.2, 14.5) if camera_far else Vector3(0, 4.2, 8.0)
+	camera.position = camera.position.lerp(target, delta * 2.0)
+	camera.look_at(truck.to_global(Vector3(0, 1.6, -5.5)), Vector3.UP)
+
+func _animate_wheels(delta: float) -> void:
+	for wheel in wheel_nodes:
+		wheel.rotate_x(speed * delta * 0.7)
+
+func _perform_action() -> void:
+	var z := truck.global_position.z
+	if mission_step == 0:
+		if absf(z - 22.0) < 15.0:
+			mission_step = 1
+			hint_label.text = "SPK diterima. Ikuti rute ke Container Yard Pelindo."
+		else:
+			hint_label.text = "Kembali ke area kantor Giovindo untuk menerima SPK."
+	elif mission_step == 1:
+		if absf(z - (-47.0)) < 15.0 and absf(truck.global_position.x) < 13.0:
+			cargo_loaded = true
+			_attach_container()
+			mission_step = 2
+			hint_label.text = "Kontainer berhasil dimuat. Antar ke Gudang Cipta Padang Berlian."
+		else:
+			hint_label.text = "Dekati zona loading di Container Yard."
+	elif mission_step == 2:
+		if absf(z - (-116.0)) < 17.0 and absf(truck.global_position.x) < 12.0:
+			cargo_loaded = false
+			if is_instance_valid(container_node):
+				container_node.queue_free()
+			mission_step = 3
+			money += 2750000
+			hint_label.text = "Bongkar selesai. Pembayaran pekerjaan masuk."
+		else:
+			hint_label.text = "Parkir di area penerimaan Gudang Cipta Padang Berlian."
+	elif mission_step == 3:
+		mission_step = 0
+		truck.position = Vector3(0, 0, 22)
+		truck.rotation = Vector3.ZERO
+		speed = 0.0
+		hint_label.text = "Siap menerima pekerjaan berikutnya."
+	_update_hud()
+
+func _attach_container() -> void:
+	if is_instance_valid(container_node):
+		container_node.queue_free()
+	container_node = _make_container(trailer, Vector3(0, 1.45, 0), Color(0.035, 0.19, 0.43), "MERATUS")
+	container_node.scale = Vector3(1.0, 1.0, 1.0)
+
+func _update_hud() -> void:
+	if not is_instance_valid(job_label):
+		return
+	job_label.text = "MISI: " + mission_names[mission_step]
+	var target_z := 22.0
+	var target_name := "Garasi Giovindo"
+	if mission_step == 1:
+		target_z = -47.0
+		target_name = "Container Yard Pelindo"
+	elif mission_step >= 2:
+		target_z = -116.0
+		target_name = "Gudang Cipta Padang Berlian"
+	var distance := absf(truck.global_position.z - target_z)
+	destination_label.text = "Tujuan: %s  |  Jarak %.0f m" % [target_name, distance]
+	speed_label.text = "%02d km/jam" % int(absf(speed) * 3.6)
+	gear_label.text = "Transmisi: %s" % ("R" if speed < -0.5 else ("D" if speed > 0.5 else "N"))
+	money_label.text = "Uang: Rp %s" % _format_money(money)
+	fuel_label.text = "Bahan bakar: %d%%" % int(fuel)
+	if mission_step == 0:
+		action_button.text = "TERIMA SPK"
+	elif mission_step == 1:
+		action_button.text = "MUAT"
+	elif mission_step == 2:
+		action_button.text = "BONGKAR"
+	else:
+		action_button.text = "JOB BARU"
+
+func _format_money(value: int) -> String:
+	var raw := str(value)
+	var out := ""
+	var count := 0
+	for i in range(raw.length() - 1, -1, -1):
+		out = raw.substr(i, 1) + out
+		count += 1
+		if count == 3 and i > 0:
+			out = "." + out
+			count = 0
+	return out
+
+func _toggle_camera() -> void:
+	camera_far = not camera_far
+
+func _horn() -> void:
+	horn_label.text = "KLAKSON!"
+	await get_tree().create_timer(0.7).timeout
+	if is_instance_valid(horn_label):
+		horn_label.text = ""
+
+func _make_control_button(layer: CanvasLayer, text_value: String, offset: Vector2, size: Vector2, left_side: bool) -> Button:
+	var b := Button.new()
+	b.text = text_value
+	b.custom_minimum_size = size
+	b.anchor_top = 1.0
+	b.anchor_bottom = 1.0
+	if left_side:
+		b.offset_left = offset.x
+		b.offset_right = offset.x + size.x
+	else:
+		b.anchor_left = 1.0
+		b.anchor_right = 1.0
+		b.offset_left = offset.x
+		b.offset_right = offset.x + size.x
+	b.offset_top = offset.y
+	b.offset_bottom = offset.y + size.y
+	b.add_theme_font_size_override("font_size", 17)
+	b.add_theme_color_override("font_color", Color.WHITE)
+	b.add_theme_stylebox_override("normal", _panel_style(Color(0.04, 0.08, 0.13, 0.84)))
+	b.add_theme_stylebox_override("pressed", _panel_style(Color(0.10, 0.28, 0.43, 0.95)))
+	layer.add_child(b)
+	return b
+
+func _panel_style(color: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.corner_radius_top_left = 12
+	style.corner_radius_top_right = 12
+	style.corner_radius_bottom_left = 12
+	style.corner_radius_bottom_right = 12
+	style.border_width_left = 1
+	style.border_width_right = 1
+	style.border_width_top = 1
+	style.border_width_bottom = 1
+	style.border_color = Color(0.48, 0.64, 0.76, 0.7)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 7
+	style.content_margin_bottom = 7
+	return style
+
+func _add_box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh_instance.mesh = mesh
+	mesh_instance.position = pos
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.78
+	mesh_instance.material_override = material
+	parent.add_child(mesh_instance)
+	return mesh_instance
+
+func _add_wheel(parent: Node3D, pos: Vector3, radius: float) -> void:
+	var wheel := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = 0.34
+	mesh.radial_segments = 20
+	wheel.mesh = mesh
+	wheel.position = pos
+	wheel.rotation_degrees.z = 90
+	var tire := StandardMaterial3D.new()
+	tire.albedo_color = Color(0.055, 0.06, 0.065)
+	tire.roughness = 1.0
+	wheel.material_override = tire
+	parent.add_child(wheel)
+	wheel_nodes.append(wheel)
+	var hub := MeshInstance3D.new()
+	var hub_mesh := CylinderMesh.new()
+	hub_mesh.top_radius = radius * 0.43
+	hub_mesh.bottom_radius = radius * 0.43
+	hub_mesh.height = 0.36
+	hub.mesh = hub_mesh
+	hub.position = pos
+	hub.rotation_degrees.z = 90
+	var metal := StandardMaterial3D.new()
+	metal.albedo_color = Color(0.48, 0.52, 0.55)
+	metal.metallic = 0.72
+	hub.material_override = metal
+	parent.add_child(hub)
+
+func _make_container(parent: Node3D, pos: Vector3, color: Color, brand_name: String) -> Node3D:
+	var root := Node3D.new()
+	root.position = pos
+	parent.add_child(root)
+	_add_box(root, Vector3(2.48, 2.58, 12.1), Vector3(0, 1.29, 0), color)
+	# Corrugated side ribs and corner castings
+	for side in [-1.0, 1.0]:
+		for i in range(31):
+			var z := -5.85 + float(i) * 0.39
+			_add_box(root, Vector3(0.07, 2.42, 0.075), Vector3(side * 1.255, 1.29, z), color.lightened(0.16))
+	for x in [-1.22, 1.22]:
+		for z in [-5.98, 5.98]:
+			_add_box(root, Vector3(0.10, 2.62, 0.12), Vector3(x, 1.30, z), Color(0.55, 0.55, 0.52))
+	_add_box(root, Vector3(2.50, 0.10, 0.12), Vector3(0, 2.57, 0), color.darkened(0.2))
+	_add_label(root, brand_name, Vector3(-1.29, 1.48, -0.1), 0.48, Color.WHITE)
+	_add_label(root, "40 FT  |  CONTAINER", Vector3(-1.30, 0.48, -0.1), 0.20, Color(0.92, 0.90, 0.78))
+	return root
+
+func _build_rtg(pos: Vector3) -> void:
+	var root := Node3D.new()
+	root.position = pos
+	add_child(root)
+	var blue := Color(0.035, 0.24, 0.54)
+	for x in [-13.0, 13.0]:
+		_add_box(root, Vector3(0.85, 12.0, 0.9), Vector3(x, 6.0, 0), blue)
+		_add_box(root, Vector3(1.3, 0.7, 1.4), Vector3(x, 0.55, 0), Color(0.12, 0.14, 0.16))
+		_add_wheel(root, Vector3(x, 0.45, -0.7), 0.55)
+		_add_wheel(root, Vector3(x, 0.45, 0.7), 0.55)
+	_add_box(root, Vector3(27.0, 0.9, 1.0), Vector3(0, 12.0, 0), blue)
+	_add_box(root, Vector3(6.0, 0.5, 0.8), Vector3(0, 10.8, 0), Color(0.12, 0.15, 0.18))
+	_add_box(root, Vector3(0.18, 4.5, 0.18), Vector3(0, 8.4, 0), Color(0.10, 0.12, 0.14))
+	_add_box(root, Vector3(4.0, 0.18, 3.0), Vector3(0, 6.0, 0), Color(0.96, 0.62, 0.12))
+	_add_label(root, "RTG PELINDO", Vector3(0, 12.7, -0.7), 0.7, Color.WHITE)
+
+func _build_ship(pos: Vector3) -> void:
+	var root := Node3D.new()
+	root.position = pos
+	add_child(root)
+	_add_box(root, Vector3(22, 3.2, 48), Vector3(0, 1.8, 0), Color(0.045, 0.12, 0.20))
+	_add_box(root, Vector3(18, 1.0, 34), Vector3(0, 4.0, 1), Color(0.48, 0.12, 0.08))
+	for i in range(5):
+		var col := [Color(0.04, 0.22, 0.48), Color(0.72, 0.28, 0.08), Color(0.08, 0.36, 0.30)][i % 3]
+		_make_container(root, Vector3(-7.0 + float(i % 3) * 7.0, 4.6, -12.0 + float(i / 3) * 11.0), col, "ONE")
+
+func _add_label(parent: Node3D, text_value: String, pos: Vector3, size: float, color: Color) -> void:
+	var label := Label3D.new()
+	label.text = text_value
+	label.position = pos
+	label.font_size = int(32.0 * size)
+	label.pixel_size = 0.01
+	label.modulate = color
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	parent.add_child(label)
