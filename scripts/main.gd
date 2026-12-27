@@ -269,6 +269,17 @@ func _build_vehicle() -> void:
 	for x in [-1.18, 1.18]:
 		for z in [-4.4, -2.8, 3.5, 4.8]:
 			_add_wheel(trailer, Vector3(x, 0.62, z), 0.48)
+	# ISO twist-lock pedestals and amber side marker lamps.
+	for x in [-1.10, 1.10]:
+		for z in [-5.75, 5.75]:
+			_add_box(trailer, Vector3(0.30, 0.12, 0.30), Vector3(x, 1.38, z), Color(0.52, 0.54, 0.54))
+			_add_box(trailer, Vector3(0.12, 0.10, 0.12), Vector3(x, 1.48, z), Color(0.92, 0.68, 0.18))
+		for z in [-5.0, -3.0, 0.0, 3.0, 5.0]:
+			_add_box(trailer, Vector3(0.08, 0.12, 0.20), Vector3(x * 1.12, 0.90, z), Color(1.0, 0.62, 0.10))
+	# Landing legs and rear underrun bar.
+	for x in [-0.92, 0.92]:
+		_add_box(trailer, Vector3(0.12, 1.05, 0.14), Vector3(x, 0.62, -5.45), Color(0.22, 0.24, 0.25))
+		_add_box(trailer, Vector3(0.62, 0.12, 0.14), Vector3(x, 0.18, -5.45), Color(0.22, 0.24, 0.25))
 	_add_box(trailer, Vector3(2.55, 0.18, 0.18), Vector3(0, 0.65, 6.25), Color(0.92, 0.15, 0.08))
 	_add_box(trailer, Vector3(2.55, 0.18, 0.18), Vector3(0, 0.65, -6.25), Color(0.92, 0.15, 0.08))
 
@@ -786,6 +797,27 @@ func _make_container(parent: Node3D, pos: Vector3, color: Color, brand_name: Str
 		for z in [-5.98, 5.98]:
 			_add_box(root, Vector3(0.10, 2.62, 0.12), Vector3(x, 1.30, z), Color(0.55, 0.55, 0.52))
 	_add_box(root, Vector3(2.50, 0.10, 0.12), Vector3(0, 2.57, 0), color.darkened(0.2))
+	# Roof corrugations and reinforced perimeter rails.
+	for i in range(25):
+		var x_roof := -1.16 + float(i) * 0.096
+		_add_box(root, Vector3(0.045, 0.045, 11.85), Vector3(x_roof, 2.61, 0), color.lightened(0.10))
+	for y in [0.12, 2.48]:
+		_add_box(root, Vector3(0.08, 0.08, 12.0), Vector3(-1.25, y, 0), color.darkened(0.22))
+		_add_box(root, Vector3(0.08, 0.08, 12.0), Vector3(1.25, y, 0), color.darkened(0.22))
+	# Rear double doors, locking rods and hinges.
+	_add_box(root, Vector3(2.42, 2.42, 0.075), Vector3(0, 1.30, 6.075), color.darkened(0.08))
+	_add_box(root, Vector3(0.055, 2.34, 0.045), Vector3(0, 1.30, 6.13), Color(0.18, 0.20, 0.21))
+	for x_door in [-0.58, 0.58]:
+		_add_box(root, Vector3(0.035, 2.25, 0.06), Vector3(x_door, 1.30, 6.15), Color(0.58, 0.60, 0.60))
+		for y_hinge in [0.42, 1.28, 2.18]:
+			_add_box(root, Vector3(0.14, 0.12, 0.09), Vector3(x_door - 0.12, y_hinge, 6.17), Color(0.64, 0.66, 0.65))
+	for x_lock in [-0.88, 0.88]:
+		_add_box(root, Vector3(0.045, 2.30, 0.07), Vector3(x_lock, 1.30, 6.17), Color(0.72, 0.74, 0.73))
+		for y_lock in [0.28, 2.30]:
+			_add_box(root, Vector3(0.18, 0.10, 0.09), Vector3(x_lock, y_lock, 6.19), Color(0.72, 0.74, 0.73))
+	for x in [-1.22, 1.22]:
+		_add_box(root, Vector3(0.16, 0.16, 0.18), Vector3(x, 0.08, 6.06), Color(0.64, 0.66, 0.65))
+		_add_box(root, Vector3(0.16, 0.16, 0.18), Vector3(x, 2.53, 6.06), Color(0.64, 0.66, 0.65))
 	_add_label(root, brand_name, Vector3(-1.29, 1.48, -0.1), 0.48, Color.WHITE)
 	_add_label(root, "40 FT  |  CONTAINER", Vector3(-1.30, 0.48, -0.1), 0.20, Color(0.92, 0.90, 0.78))
 	return root
