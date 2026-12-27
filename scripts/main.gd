@@ -30,6 +30,7 @@ var fuel_label: Label
 var destination_label: Label
 var hint_label: Label
 var minimap_dot: ColorRect
+var minimap_goal_dot: ColorRect
 var action_button: Button
 var horn_label: Label
 var world_markers: Array[Vector3] = []
@@ -269,6 +270,27 @@ func _build_hud() -> void:
 	map_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	map_text.add_theme_font_size_override("font_size", 12)
 	map_col.add_child(map_text)
+	var map_surface := ColorRect.new()
+	map_surface.custom_minimum_size = Vector2(150, 68)
+	map_surface.color = Color(0.10, 0.17, 0.19, 0.95)
+	map_surface.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	map_col.add_child(map_surface)
+	var route_line := ColorRect.new()
+	route_line.position = Vector2(70, 5)
+	route_line.size = Vector2(3, 58)
+	route_line.color = Color(0.95, 0.78, 0.20, 0.8)
+	route_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	map_surface.add_child(route_line)
+	minimap_goal_dot = ColorRect.new()
+	minimap_goal_dot.size = Vector2(10, 10)
+	minimap_goal_dot.color = Color(1.0, 0.30, 0.18)
+	minimap_goal_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	map_surface.add_child(minimap_goal_dot)
+	minimap_dot = ColorRect.new()
+	minimap_dot.size = Vector2(9, 9)
+	minimap_dot.color = Color(0.18, 0.78, 1.0)
+	minimap_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	map_surface.add_child(minimap_dot)
 	hint_label = Label.new()
 	hint_label.text = "Ikuti penunjuk tujuan"
 	hint_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
@@ -445,6 +467,12 @@ func _update_hud() -> void:
 	gear_label.text = "Transmisi: %s" % ("R" if speed < -0.5 else ("D" if speed > 0.5 else "N"))
 	money_label.text = "Uang: Rp %s" % _format_money(money)
 	fuel_label.text = "Bahan bakar: %d%%" % int(fuel)
+	if is_instance_valid(minimap_dot) and is_instance_valid(minimap_goal_dot):
+		var map_x := clampf((truck.global_position.x + 40.0) / 80.0 * 140.0, 2.0, 140.0)
+		var map_y := clampf((30.0 - truck.global_position.z) / 170.0 * 58.0, 2.0, 58.0)
+		var goal_y := clampf((30.0 - target_z) / 170.0 * 58.0, 2.0, 58.0)
+		minimap_dot.position = Vector2(map_x, map_y)
+		minimap_goal_dot.position = Vector2(70.0, goal_y)
 	if mission_step == 0:
 		action_button.text = "TERIMA SPK"
 	elif mission_step == 1:
