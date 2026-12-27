@@ -249,6 +249,10 @@ func _build_vehicle() -> void:
 	_add_box(truck, Vector3(0.32, 0.14, 0.32), Vector3(1.18, 1.05, -1.1), Color(0.95, 0.88, 0.64))
 	_add_label(truck, "ISUZU", Vector3(0, 1.92, -1.62), 0.34, Color(0.10, 0.13, 0.16))
 	_add_label(truck, "GIGA  GVR", Vector3(0, 1.68, -1.62), 0.20, Color(0.18, 0.20, 0.22))
+	# Company identity on both cab doors, matching the Giovindo logistics fleet reference.
+	for side in [-1.0, 1.0]:
+		_add_label(truck, "GIOVINDO", Vector3(side * 1.27, 2.18, 0.08), 0.27, Color(0.06, 0.20, 0.34))
+		_add_label(truck, "BERKAT ABADI", Vector3(side * 1.27, 1.98, 0.08), 0.15, Color(0.22, 0.24, 0.25))
 	# Side windows, mirrors, steps, fuel tank, exhaust and door details
 	for side in [-1.0, 1.0]:
 		_add_box(truck, Vector3(0.07, 0.72, 0.78), Vector3(side * 1.19, 2.38, -0.42), Color(0.08, 0.20, 0.29))
@@ -1070,6 +1074,7 @@ func _build_port_gate(pos: Vector3) -> void:
 		_add_box(root, Vector3(0.65, 5.2, 0.65), Vector3(x, 2.6, 0), Color(0.83, 0.84, 0.82))
 	_add_box(root, Vector3(19.0, 0.65, 0.8), Vector3(0, 5.15, 0), Color(0.04, 0.23, 0.42))
 	_add_label(root, "PELABUHAN INDONESIA  |  PELINDO", Vector3(0, 5.65, -0.48), 0.48, Color.WHITE)
+	_add_label(root, "TERMINAL PETI KEMAS SEMARANG", Vector3(0, 5.15, -0.49), 0.28, Color(1.0, 0.82, 0.24))
 	_add_box(root, Vector3(0.28, 0.25, 8.0), Vector3(0, 1.05, 4.0), Color(0.90, 0.88, 0.82))
 	for i in range(8):
 		_add_box(root, Vector3(0.30, 0.27, 0.75), Vector3(0, 1.05, 0.5 + float(i)), Color(0.90, 0.18, 0.08))
@@ -1095,6 +1100,7 @@ func _build_ship(pos: Vector3) -> void:
 	_add_box(root, Vector3(2.8, 0.16, 0.16), Vector3(0, 14.9, 17.0), Color(0.72, 0.74, 0.72))
 	_add_box(root, Vector3(0.22, 1.2, 0.22), Vector3(0, 15.5, 17.0), Color(0.86, 0.24, 0.12))
 	_add_label(root, "CONTAINER VESSEL", Vector3(0, 5.8, 20.55), 0.48, Color.WHITE)
+	_add_label(root, "MERATUS  |  CONTAINER SERVICE", Vector3(0, 5.35, 20.55), 0.22, Color(1.0, 0.82, 0.24))
 	# Deck hatch markings
 	for x in [-8.5, -4.5, 4.5, 8.5]:
 		_add_box(root, Vector3(0.22, 0.12, 28.0), Vector3(x, 4.58, 0), Color(0.72, 0.73, 0.70))
