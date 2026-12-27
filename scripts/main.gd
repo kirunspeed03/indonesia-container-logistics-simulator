@@ -259,17 +259,17 @@ func _build_hud() -> void:
 	# Steering and pedals are large touch targets, with hold-to-use input.
 	var left_btn := _make_control_button(layer, "◀", Vector2(16, -118), Vector2(88, 88), true)
 	left_btn.button_down.connect(func(): steer_input = -1.0)
-	left_btn.button_up.connect(func(): if steer_input < 0.0: steer_input = 0.0)
+	left_btn.button_up.connect(_release_left)
 	var right_btn := _make_control_button(layer, "▶", Vector2(112, -118), Vector2(88, 88), true)
 	right_btn.button_down.connect(func(): steer_input = 1.0)
-	right_btn.button_up.connect(func(): if steer_input > 0.0: steer_input = 0.0)
+	right_btn.button_up.connect(_release_right)
 
 	var brake_btn := _make_control_button(layer, "REM", Vector2(-190, -118), Vector2(78, 92), false)
 	brake_btn.button_down.connect(func(): brake_input = 1.0)
-	brake_btn.button_up.connect(func(): brake_input = 0.0)
+	brake_btn.button_up.connect(_release_brake)
 	var gas_btn := _make_control_button(layer, "GAS", Vector2(-100, -118), Vector2(78, 92), false)
 	gas_btn.button_down.connect(func(): throttle_input = 1.0)
-	gas_btn.button_up.connect(func(): throttle_input = 0.0)
+	gas_btn.button_up.connect(_release_gas)
 
 	var action := _make_control_button(layer, "AKSI", Vector2(-100, -222), Vector2(78, 62), false)
 	action.pressed.connect(_perform_action)
@@ -303,6 +303,20 @@ func _build_hud() -> void:
 	horn_label.add_theme_font_size_override("font_size", 18)
 	horn_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.30))
 	layer.add_child(horn_label)
+
+func _release_left() -> void:
+	if steer_input < 0.0:
+		steer_input = 0.0
+
+func _release_right() -> void:
+	if steer_input > 0.0:
+		steer_input = 0.0
+
+func _release_brake() -> void:
+	brake_input = 0.0
+
+func _release_gas() -> void:
+	throttle_input = 0.0
 
 func _drive_vehicle(delta: float) -> void:
 	if throttle_input > 0.0:
