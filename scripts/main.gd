@@ -262,8 +262,8 @@ func _build_vehicle() -> void:
 	_add_label(truck, "GIGA  GVR", Vector3(0, 1.68, -1.62), 0.20, Color(0.18, 0.20, 0.22))
 	# Company identity on both cab doors, matching the Giovindo logistics fleet reference.
 	for side in [-1.0, 1.0]:
-		_add_label(truck, "GIOVINDO", Vector3(side * 1.27, 2.18, 0.08), 0.27, Color(0.06, 0.20, 0.34))
-		_add_label(truck, "BERKAT ABADI", Vector3(side * 1.27, 1.98, 0.08), 0.15, Color(0.22, 0.24, 0.25))
+		_add_label(truck, "GIOVINDO", Vector3(side * 1.276, 2.18, 0.08), 0.23, Color(0.06, 0.20, 0.34), side)
+		_add_label(truck, "BERKAT ABADI", Vector3(side * 1.276, 1.98, 0.08), 0.13, Color(0.22, 0.24, 0.25), side)
 	# Side windows, mirrors, steps, fuel tank, exhaust and door details
 	for side in [-1.0, 1.0]:
 		_add_box(truck, Vector3(0.07, 0.72, 0.78), Vector3(side * 1.19, 2.38, -0.42), Color(0.08, 0.20, 0.29))
@@ -1134,14 +1134,19 @@ func _build_ship(pos: Vector3) -> void:
 		for x in [-7.5, 7.5]:
 			_add_box(root, Vector3(0.75, 0.38, 0.75), Vector3(x, 5.0, z), Color(0.16, 0.18, 0.20))
 
-func _add_label(parent: Node3D, text_value: String, pos: Vector3, size: float, color: Color) -> void:
+func _add_label(parent: Node3D, text_value: String, pos: Vector3, size: float, color: Color, side_facing: float = 0.0) -> void:
 	var label := Label3D.new()
 	label.text = text_value
 	label.position = pos
-	# World signage must remain legible from the driving camera, including smaller safety labels.
+	# Keep signs fixed to their surfaces. Depth testing prevents distant signs
+	# from bleeding through gates, RTG frames, containers, and the truck cab.
 	label.font_size = maxi(12, int(64.0 * size))
-	label.pixel_size = 0.012
+	label.pixel_size = 0.010
 	label.modulate = color
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.no_depth_test = true
+	label.outline_size = 8
+	label.outline_modulate = Color(0.035, 0.055, 0.075, 0.96)
+	label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	label.no_depth_test = false
+	if absf(side_facing) > 0.1:
+		label.rotation.y = signf(side_facing) * PI * 0.5
 	parent.add_child(label)
