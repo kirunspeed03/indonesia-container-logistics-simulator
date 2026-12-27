@@ -315,6 +315,18 @@ func _build_vehicle() -> void:
 		_add_quad(truck, Vector3(side * 1.215, 2.02, -0.78), Vector3(side * 1.215, 2.02, -0.02), Vector3(side * 1.215, 2.68, -0.02), Vector3(side * 1.215, 2.68, -0.78), Color(0.045, 0.15, 0.21))
 		_add_box(truck, Vector3(0.10, 0.16, 0.24), Vector3(side * 1.27, 2.04, 0.62), Color(0.74, 0.76, 0.76))
 		_add_box(truck, Vector3(0.12, 0.10, 0.52), Vector3(side * 1.29, 0.70, -0.92), Color(0.68, 0.70, 0.70))
+	# Cab lower fascia, recessed fog lamps and sculpted corner protection.
+	for side in [-1.0, 1.0]:
+		_add_box(truck, Vector3(0.34, 0.28, 0.12), Vector3(side * 1.02, 1.36, -1.68), Color(0.18, 0.20, 0.21))
+		_add_box(truck, Vector3(0.22, 0.13, 0.055), Vector3(side * 1.02, 1.40, -1.75), Color(0.88, 0.91, 0.93))
+		_add_box(truck, Vector3(0.12, 0.26, 0.18), Vector3(side * 1.18, 1.22, -1.48), Color(0.72, 0.74, 0.73))
+		_add_box(truck, Vector3(0.16, 0.42, 0.10), Vector3(side * 1.16, 1.72, -1.53), Color(0.12, 0.14, 0.15))
+	# Side fuel tank straps and anti-slip foot plates.
+	for side in [-1.0, 1.0]:
+		for z_tank in [1.82, 2.28]:
+			_add_box(truck, Vector3(0.46, 0.045, 0.06), Vector3(side * 0.94, 0.88, z_tank), Color(0.32, 0.35, 0.36))
+		for step_z in [-0.92, -0.62]:
+			_add_box(truck, Vector3(0.28, 0.025, 0.40), Vector3(side * 1.34, 0.52, step_z), Color(0.68, 0.70, 0.70))
 	# Front wheel-arch lips and anti-slip cab steps.
 	for side in [-1.0, 1.0]:
 		_add_box(truck, Vector3(0.12, 0.14, 1.65), Vector3(side * 1.24, 1.00, -0.98), Color(0.74, 0.76, 0.76))
