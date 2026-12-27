@@ -73,6 +73,12 @@ func _build_environment() -> void:
 	env.ambient_light_color = Color(0.72, 0.78, 0.86)
 	env.ambient_light_energy = 0.65
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = 1.05
+	env.tonemap_white = 6.0
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.66, 0.75, 0.80)
+	env.fog_density = 0.0018
+	env.fog_sun_scatter = 0.12
 	world_env.environment = env
 	add_child(world_env)
 	# Keep a simple fallback clear color if the mobile device cannot render the procedural sky.
@@ -80,8 +86,12 @@ func _build_environment() -> void:
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -28, 0)
-	sun.light_energy = 1.15
+	sun.light_energy = 1.35
 	sun.shadow_enabled = true
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_max_distance = 110.0
+	sun.shadow_bias = 0.035
+	sun.shadow_normal_bias = 1.2
 	add_child(sun)
 
 	_add_box(self, Vector3(260, 0.3, 260), Vector3(0, -0.25, -45), Color(0.22, 0.34, 0.25))
@@ -197,6 +207,27 @@ func _build_vehicle() -> void:
 		_add_box(truck, Vector3(0.08, 1.45, 0.10), Vector3(side * 0.82, 1.92, 3.65), Color(0.22, 0.24, 0.25))
 	_add_box(truck, Vector3(0.12, 0.12, 0.58), Vector3(0, 3.02, 0.15), Color(0.25, 0.27, 0.28))
 	_add_box(truck, Vector3(0.10, 0.10, 0.10), Vector3(0, 3.12, 0.15), Color(0.65, 0.67, 0.68))
+	# Cab detailing: door handles, lower access steps, mirrors and exhaust stack.
+	for side in [-1.0, 1.0]:
+		_add_box(truck, Vector3(0.045, 0.07, 0.22), Vector3(side * 1.205, 1.95, 0.22), Color(0.16, 0.18, 0.19))
+		_add_box(truck, Vector3(0.10, 0.11, 0.56), Vector3(side * 1.28, 0.58, -0.62), Color(0.36, 0.39, 0.41))
+		_add_box(truck, Vector3(0.10, 0.11, 0.56), Vector3(side * 1.28, 0.42, -0.62), Color(0.20, 0.22, 0.24))
+		_add_box(truck, Vector3(0.08, 0.08, 0.36), Vector3(side * 1.28, 0.26, -0.62), Color(0.55, 0.57, 0.58))
+	var exhaust := MeshInstance3D.new()
+	var exhaust_mesh := CylinderMesh.new()
+	exhaust_mesh.top_radius = 0.09
+	exhaust_mesh.bottom_radius = 0.12
+	exhaust_mesh.height = 1.65
+	exhaust_mesh.radial_segments = 20
+	exhaust.mesh = exhaust_mesh
+	exhaust.position = Vector3(-1.02, 1.75, 2.65)
+	var exhaust_mat := StandardMaterial3D.new()
+	exhaust_mat.albedo_color = Color(0.20, 0.22, 0.23)
+	exhaust_mat.metallic = 0.82
+	exhaust_mat.roughness = 0.32
+	exhaust.material_override = exhaust_mat
+	truck.add_child(exhaust)
+	_add_box(truck, Vector3(0.18, 0.08, 0.62), Vector3(0, 1.73, -1.61), Color(0.06, 0.07, 0.08))
 
 	# Chassis and fifth-wheel coupling
 	_add_box(truck, Vector3(1.65, 0.38, 5.6), Vector3(0, 0.95, 2.7), Color(0.13, 0.15, 0.17))
@@ -586,7 +617,9 @@ func _add_box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> Mesh
 	mesh_instance.position = pos
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
-	material.roughness = 0.78
+	material.roughness = 0.68
+	if color.r < 0.28 and color.g < 0.32 and color.b < 0.36:
+		material.metallic = 0.22
 	mesh_instance.material_override = material
 	parent.add_child(mesh_instance)
 	return mesh_instance
@@ -597,29 +630,61 @@ func _add_wheel(parent: Node3D, pos: Vector3, radius: float) -> void:
 	mesh.top_radius = radius
 	mesh.bottom_radius = radius
 	mesh.height = 0.34
-	mesh.radial_segments = 20
+	mesh.radial_segments = 48
+	mesh.rings = 4
 	wheel.mesh = mesh
 	wheel.position = pos
 	wheel.rotation_degrees.z = 90
 	var tire := StandardMaterial3D.new()
-	tire.albedo_color = Color(0.055, 0.06, 0.065)
-	tire.roughness = 1.0
+	tire.albedo_color = Color(0.025, 0.028, 0.032)
+	tire.roughness = 0.94
 	wheel.material_override = tire
 	parent.add_child(wheel)
 	wheel_nodes.append(wheel)
 	var hub := MeshInstance3D.new()
 	var hub_mesh := CylinderMesh.new()
-	hub_mesh.top_radius = radius * 0.43
-	hub_mesh.bottom_radius = radius * 0.43
-	hub_mesh.height = 0.36
+	hub_mesh.top_radius = radius * 0.50
+	hub_mesh.bottom_radius = radius * 0.50
+	hub_mesh.height = 0.39
+	hub_mesh.radial_segments = 40
 	hub.mesh = hub_mesh
 	hub.position = pos
 	hub.rotation_degrees.z = 90
 	var metal := StandardMaterial3D.new()
-	metal.albedo_color = Color(0.48, 0.52, 0.55)
-	metal.metallic = 0.72
+	metal.albedo_color = Color(0.58, 0.61, 0.63)
+	metal.metallic = 0.88
+	metal.roughness = 0.28
 	hub.material_override = metal
 	parent.add_child(hub)
+	var rim := MeshInstance3D.new()
+	var rim_mesh := CylinderMesh.new()
+	rim_mesh.top_radius = radius * 0.31
+	rim_mesh.bottom_radius = radius * 0.31
+	rim_mesh.height = 0.405
+	rim_mesh.radial_segments = 40
+	rim.mesh = rim_mesh
+	rim.position = pos
+	rim.rotation_degrees.z = 90
+	var rim_mat := StandardMaterial3D.new()
+	rim_mat.albedo_color = Color(0.72, 0.75, 0.77)
+	rim_mat.metallic = 0.92
+	rim_mat.roughness = 0.22
+	rim.material_override = rim_mat
+	parent.add_child(rim)
+	for bolt_index in range(8):
+		var angle := TAU * float(bolt_index) / 8.0
+		var bolt := MeshInstance3D.new()
+		var bolt_mesh := SphereMesh.new()
+		bolt_mesh.radius = radius * 0.035
+		bolt_mesh.height = radius * 0.07
+		bolt.mesh = bolt_mesh
+		bolt.position = pos + Vector3(0.205, cos(angle) * radius * 0.235, sin(angle) * radius * 0.235)
+		var bolt_mat := StandardMaterial3D.new()
+		bolt_mat.albedo_color = Color(0.82, 0.84, 0.85)
+		bolt_mat.metallic = 0.9
+		bolt_mat.roughness = 0.24
+		bolt.material_override = bolt_mat
+		parent.add_child(bolt)
 
 func _make_container(parent: Node3D, pos: Vector3, color: Color, brand_name: String) -> Node3D:
 	var root := Node3D.new()
