@@ -672,8 +672,8 @@ func _build_ship(pos: Vector3) -> void:
 	_add_box(root, Vector3(22, 3.2, 48), Vector3(0, 1.8, 0), Color(0.045, 0.12, 0.20))
 	_add_box(root, Vector3(18, 1.0, 34), Vector3(0, 4.0, 1), Color(0.48, 0.12, 0.08))
 	for i in range(3):
-		var col := [Color(0.04, 0.22, 0.48), Color(0.72, 0.28, 0.08), Color(0.08, 0.36, 0.30)][i % 3]
-		_make_container(root, Vector3(-7.0 + float(i % 3) * 7.0, 4.6, -12.0 + float(i / 3) * 11.0), col, "ONE")
+		var ship_container_color: Color = Color(0.04, 0.22, 0.48) if i == 0 else (Color(0.72, 0.28, 0.08) if i == 1 else Color(0.08, 0.36, 0.30))
+		_make_container(root, Vector3(-7.0 + float(i % 3) * 7.0, 4.6, -12.0 + float(i / 3) * 11.0), ship_container_color, "ONE")
 
 func _add_label(parent: Node3D, text_value: String, pos: Vector3, size: float, color: Color) -> void:
 	var label := Label3D.new()
