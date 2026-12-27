@@ -14,6 +14,10 @@ Game simulasi logistik kontainer Android offline berbasis Godot 4.3.
 - Lingkungan 3D prosedural: kantor/garasi, jalan, container yard, RTG, kapal, dan gudang.
 - Truk tractor head bergaya Giga dengan trailer, roda, kabin, kaca, bumper, dan chassis.
 - Kontainer dengan detail corrugation, corner castings, dan branding.
+- Trailer dengan artikulasi kemudi yang mengikuti arah belok tractor head.
+- Animasi prosedural kontainer naik ke trailer saat muat dan turun saat bongkar.
+- Validasi berhenti penuh sebelum interaksi muat/bongkar.
+- Mini-map 2D dinamis dengan posisi truk dan penanda tujuan.
 - Kamera third-person yang dapat diubah jaraknya.
 - Kontrol sentuh hold-to-steer, gas, rem, klakson, kamera, dan tombol aksi.
 - HUD misi, kecepatan, transmisi, bahan bakar, uang, dan tujuan.
@@ -21,7 +25,7 @@ Game simulasi logistik kontainer Android offline berbasis Godot 4.3.
 - Gameplay dan aset prosedural berjalan offline.
 
 ## Batasan yang masih harus diselesaikan sebelum rilis final
-Versi ini merupakan vertical slice yang jauh lebih lengkap daripada prototipe awal, tetapi belum boleh dianggap sebagai rilis final terverifikasi. Model 3D masih dibuat secara prosedural, bukan model hasil pemindaian/foto atau aset 3D profesional. Fisika kendaraan/trailer, AI alat berat dengan animasi loading sungguhan, peta mini grafis, audio mesin/klakson, optimasi perangkat, dan pengujian di perangkat Android nyata masih perlu penyempurnaan.
+Versi ini merupakan vertical slice yang jauh lebih lengkap daripada prototipe awal, tetapi belum boleh dianggap sebagai rilis final terverifikasi. Model 3D masih dibuat secara prosedural, bukan model hasil pemindaian/foto atau aset 3D profesional. Model kendaraan dan alat berat masih prosedural; artikulasi trailer dan animasi kontainer saat muat/bongkar masih simulasi sederhana, bukan simulasi hidrolik/physics penuh. AI reach stacker, audio mesin/klakson, optimasi perangkat, serta pengujian di perangkat Android nyata masih perlu penyempurnaan.
 
 ## Build APK
 Workflow Android tersedia di `.github/workflows/android-apk.yml`. Setiap perubahan pada project, scene, atau script memicu build APK. Unduh artefak `ContainerLogistics-Android` dari tab Actions setelah workflow berhasil.
