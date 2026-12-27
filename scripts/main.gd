@@ -201,8 +201,8 @@ func _build_warehouse() -> void:
 		_add_box(self, Vector3(0.06, 0.78, 0.045), Vector3(x_window, 6.65, -120.60), Color(0.72, 0.76, 0.75))
 	_add_box(self, Vector3(9, 5.2, 0.2), Vector3(0, 2.8, -120.85), Color(0.16, 0.20, 0.23))
 	_add_box(self, Vector3(10, 0.3, 0.25), Vector3(0, 5.55, -120.7), Color(0.83, 0.47, 0.12))
-	_add_label(self, "PT CIPTA PADANG BERLIAN", Vector3(0, 6.2, -120.45), 0.75, Color.WHITE)
-	_add_label(self, "GUDANG PENERIMAAN KONTAINER", Vector3(0, 5.68, -120.42), 0.27, Color(1.0, 0.83, 0.30))
+	_add_label(self, "PT CIPTA PADANG BERLIAN", Vector3(0, 6.30, -120.45), 0.46, Color.WHITE)
+	_add_label(self, "GUDANG PENERIMAAN KONTAINER", Vector3(0, 5.72, -120.42), 0.20, Color(1.0, 0.83, 0.30))
 	_add_label(self, "GUDANG PENERIMAAN & BONGKAR", Vector3(0, 1.0, -120.35), 0.42, Color(1.0, 0.85, 0.35))
 	# Warehouse steel roof trusses and side columns
 	for x in [-11.0, -5.5, 5.5, 11.0]:
