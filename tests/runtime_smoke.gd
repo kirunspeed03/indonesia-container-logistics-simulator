@@ -49,15 +49,21 @@ func _run_test() -> void:
 		push_error("SMOKE TEST FAILED: environment and vehicle nodes were not created.")
 		quit(1)
 		return
-	# Freeze gameplay camera follow while collecting deterministic inspection angles.
+	# Move the inspection vehicle to the open access road, load a real cargo object,
+	# and keep the garage facade out of the vehicle screenshots.
 	scene.set_process(false)
-	if not await _save_view(camera, truck, Vector3(0, 8.8, 17.5), "build/runtime-rear.png"):
+	truck.position = Vector3(0, 0, -8)
+	scene.set("cargo_loaded", true)
+	scene.call("_attach_container")
+	for i in range(100):
+		await process_frame
+	if not await _save_view(camera, truck, Vector3(3.8, 5.0, 16.0), "build/runtime-rear.png"):
 		quit(1)
 		return
-	if not await _save_view(camera, truck, Vector3(10, 6.5, 8), "build/runtime-side.png"):
+	if not await _save_view(camera, truck, Vector3(10.5, 5.0, 5.5), "build/runtime-side.png"):
 		quit(1)
 		return
-	if not await _save_view(camera, truck, Vector3(-8, 6.5, -9), "build/runtime-front.png"):
+	if not await _save_view(camera, truck, Vector3(-8.5, 5.0, -8.0), "build/runtime-front.png"):
 		quit(1)
 		return
 	# Freeze gameplay camera follow and capture the port/ship composition.
