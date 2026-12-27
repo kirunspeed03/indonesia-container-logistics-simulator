@@ -110,6 +110,14 @@ func _build_port_yard() -> void:
 	_add_box(self, Vector3(76, 0.14, 52), Vector3(0, 0.0, -48), Color(0.34, 0.36, 0.37))
 	# Quay edge, painted safety lines and harbor water
 	_add_box(self, Vector3(30, 0.22, 42), Vector3(48, -0.10, -72), Color(0.035, 0.27, 0.39))
+	# Quay furniture, rubber fenders and mooring bollards
+	for z in [-88.0, -76.0, -64.0, -52.0]:
+		_add_box(self, Vector3(0.75, 0.65, 0.75), Vector3(33.8, 0.35, z), Color(0.18, 0.20, 0.21))
+		_add_box(self, Vector3(0.95, 0.18, 0.95), Vector3(33.8, 0.72, z), Color(0.78, 0.68, 0.43))
+		_add_box(self, Vector3(0.32, 1.15, 0.32), Vector3(34.8, 0.65, z), Color(0.12, 0.14, 0.16))
+	# Painted quay edge reflectors
+	for z in range(-90, -48, 4):
+		_add_box(self, Vector3(0.16, 0.22, 0.65), Vector3(37.5, 0.25, float(z)), Color(1.0, 0.72, 0.12))
 	_add_box(self, Vector3(0.45, 0.08, 52), Vector3(37.8, 0.16, -48), Color(0.95, 0.72, 0.12))
 	_add_box(self, Vector3(0.45, 0.08, 52), Vector3(4.5, 0.16, -48), Color(0.95, 0.72, 0.12))
 	for z in range(-68, -25, 6):
@@ -695,6 +703,19 @@ func _build_ship(pos: Vector3) -> void:
 	add_child(root)
 	_add_box(root, Vector3(22, 3.2, 48), Vector3(0, 1.8, 0), Color(0.045, 0.12, 0.20))
 	_add_box(root, Vector3(18, 1.0, 34), Vector3(0, 4.0, 1), Color(0.48, 0.12, 0.08))
+	# Container ship bridge, navigation deck and mast
+	_add_box(root, Vector3(8.5, 5.8, 7.0), Vector3(0, 7.2, 17.0), Color(0.82, 0.84, 0.82))
+	_add_box(root, Vector3(8.8, 0.45, 7.3), Vector3(0, 10.25, 17.0), Color(0.12, 0.17, 0.21))
+	_add_box(root, Vector3(7.2, 1.65, 0.16), Vector3(0, 8.55, 13.42), Color(0.08, 0.22, 0.30))
+	_add_box(root, Vector3(0.18, 1.35, 5.8), Vector3(-4.25, 8.55, 17.0), Color(0.08, 0.22, 0.30))
+	_add_box(root, Vector3(0.18, 1.35, 5.8), Vector3(4.25, 8.55, 17.0), Color(0.08, 0.22, 0.30))
+	_add_box(root, Vector3(0.22, 5.0, 0.22), Vector3(0, 12.8, 17.0), Color(0.72, 0.74, 0.72))
+	_add_box(root, Vector3(2.8, 0.16, 0.16), Vector3(0, 14.9, 17.0), Color(0.72, 0.74, 0.72))
+	_add_box(root, Vector3(0.22, 1.2, 0.22), Vector3(0, 15.5, 17.0), Color(0.86, 0.24, 0.12))
+	_add_label(root, "CONTAINER VESSEL", Vector3(0, 5.8, 20.55), 0.48, Color.WHITE)
+	# Deck hatch markings
+	for x in [-8.5, -4.5, 4.5, 8.5]:
+		_add_box(root, Vector3(0.22, 0.12, 28.0), Vector3(x, 4.58, 0), Color(0.72, 0.73, 0.70))
 	for i in range(3):
 		var ship_container_color: Color = Color(0.04, 0.22, 0.48) if i == 0 else (Color(0.72, 0.28, 0.08) if i == 1 else Color(0.08, 0.36, 0.30))
 		_make_container(root, Vector3(-7.0 + float(i % 3) * 7.0, 4.6, -12.0 + float(i / 3) * 11.0), ship_container_color, "ONE")
