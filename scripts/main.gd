@@ -114,6 +114,9 @@ func _build_port_yard() -> void:
 		var z := -63.0 + float(i / 2) * 8.0
 		_make_container(self, Vector3(x, 0.0, z), colors[(i + 1) % colors.size()], "MAERSK" if i % 2 == 0 else "ONE")
 	_build_rtg(Vector3(4, 0, -50))
+	_build_reach_stacker(Vector3(-18, 0, -43))
+	_build_port_gate(Vector3(0, 0, -20))
+	_build_yard_lights()
 	_build_ship(Vector3(45, 0, -75))
 	_add_box(self, Vector3(5.5, 0.12, 5.5), Vector3(0, 0.14, -47), Color(0.12, 0.50, 0.20))
 	_add_label(self, "AREA PENGAMBILAN KONTAINER", Vector3(0, 0.5, -42), 0.55, Color.WHITE)
@@ -157,7 +160,17 @@ func _build_vehicle() -> void:
 	_add_box(truck, Vector3(0.16, 0.12, 1.0), Vector3(1.45, 2.95, -0.4), Color(0.16, 0.17, 0.18))
 	_add_box(truck, Vector3(0.32, 0.14, 0.32), Vector3(-1.18, 1.05, -1.1), Color(0.95, 0.88, 0.64))
 	_add_box(truck, Vector3(0.32, 0.14, 0.32), Vector3(1.18, 1.05, -1.1), Color(0.95, 0.88, 0.64))
-	_add_label(truck, "GIGA  GVR", Vector3(0, 1.95, -1.62), 0.30, Color(0.10, 0.13, 0.16))
+	_add_label(truck, "ISUZU", Vector3(0, 1.92, -1.62), 0.34, Color(0.10, 0.13, 0.16))
+	_add_label(truck, "GIGA  GVR", Vector3(0, 1.68, -1.62), 0.20, Color(0.18, 0.20, 0.22))
+	# Side windows, mirrors, steps, fuel tank, exhaust and door details
+	for side in [-1.0, 1.0]:
+		_add_box(truck, Vector3(0.07, 0.72, 0.78), Vector3(side * 1.19, 2.38, -0.42), Color(0.08, 0.20, 0.29))
+		_add_box(truck, Vector3(0.16, 0.58, 0.18), Vector3(side * 1.42, 2.35, -0.92), Color(0.12, 0.14, 0.16))
+		_add_box(truck, Vector3(0.22, 0.12, 0.70), Vector3(side * 1.32, 0.82, 0.25), Color(0.55, 0.58, 0.58))
+		_add_box(truck, Vector3(0.42, 0.48, 1.15), Vector3(side * 0.94, 0.92, 2.05), Color(0.55, 0.58, 0.59))
+		_add_box(truck, Vector3(0.08, 1.45, 0.10), Vector3(side * 0.82, 1.92, 3.65), Color(0.22, 0.24, 0.25))
+	_add_box(truck, Vector3(0.12, 0.12, 0.58), Vector3(0, 3.02, 0.15), Color(0.25, 0.27, 0.28))
+	_add_box(truck, Vector3(0.10, 0.10, 0.10), Vector3(0, 3.12, 0.15), Color(0.65, 0.67, 0.68))
 
 	# Chassis and fifth-wheel coupling
 	_add_box(truck, Vector3(1.65, 0.38, 5.6), Vector3(0, 0.95, 2.7), Color(0.13, 0.15, 0.17))
@@ -330,12 +343,17 @@ func _drive_vehicle(delta: float) -> void:
 		speed = move_toward(speed, 0.0, ROLLING_DRAG * delta)
 
 	var steer_factor := clampf(absf(speed) / 8.0, 0.15, 1.0)
-	truck.rotation.y = lerp_angle(truck.rotation.y, -steer_input * 0.42, delta * 2.2)
+	var steering_strength := clampf(absf(speed) / 5.0, 0.0, 1.0)
+	if absf(speed) > 0.15:
+		truck.rotation.y += -steer_input * steering_strength * signf(speed) * delta * 0.48
 	var direction := -truck.global_basis.z
 	truck.global_position += direction * speed * delta
 	truck.global_position.x += steer_input * steer_factor * absf(speed) * 0.10 * delta
 	truck.global_position.x = clampf(truck.global_position.x, -7.0, 7.0)
-	fuel = maxf(0.0, fuel - absf(speed) * delta * 0.0008)
+	if fuel > 0.0:
+		fuel = maxf(0.0, fuel - absf(speed) * delta * 0.0008)
+	else:
+		speed = move_toward(speed, 0.0, 3.0 * delta)
 
 func _update_camera(delta: float) -> void:
 	var target := Vector3(0, 7.2, 14.5) if camera_far else Vector3(0, 4.2, 8.0)
@@ -551,6 +569,48 @@ func _build_rtg(pos: Vector3) -> void:
 	_add_box(root, Vector3(0.18, 4.5, 0.18), Vector3(0, 8.4, 0), Color(0.10, 0.12, 0.14))
 	_add_box(root, Vector3(4.0, 0.18, 3.0), Vector3(0, 6.0, 0), Color(0.96, 0.62, 0.12))
 	_add_label(root, "RTG PELINDO", Vector3(0, 12.7, -0.7), 0.7, Color.WHITE)
+
+
+func _build_reach_stacker(pos: Vector3) -> void:
+	var root := Node3D.new()
+	root.position = pos
+	root.rotation.y = -0.30
+	add_child(root)
+	var orange := Color(0.92, 0.34, 0.045)
+	var dark := Color(0.10, 0.13, 0.15)
+	# Heavy industrial chassis and operator cab
+	_add_box(root, Vector3(3.2, 1.0, 6.8), Vector3(0, 1.55, 0), orange)
+	_add_box(root, Vector3(1.65, 2.0, 1.9), Vector3(-0.35, 2.95, -1.75), Color(0.16, 0.24, 0.29))
+	_add_box(root, Vector3(1.78, 0.16, 2.0), Vector3(-0.35, 4.02, -1.75), dark)
+	_add_box(root, Vector3(0.12, 1.55, 1.5), Vector3(0.52, 2.95, -1.75), Color(0.07, 0.12, 0.15))
+	# Telescopic boom and spreader
+	var boom := _add_box(root, Vector3(0.72, 0.82, 7.4), Vector3(0.0, 4.15, 2.05), Color(0.88, 0.12, 0.10))
+	boom.rotation.x = -0.22
+	_add_box(root, Vector3(0.20, 0.20, 1.5), Vector3(0.0, 5.1, 5.6), dark)
+	_add_box(root, Vector3(2.9, 0.20, 0.22), Vector3(0.0, 5.0, 6.0), Color(0.96, 0.68, 0.12))
+	for x in [-1.45, 1.45]:
+		_add_box(root, Vector3(0.16, 0.38, 0.18), Vector3(x, 4.78, 6.0), dark)
+	for x in [-1.55, 1.55]:
+		for z in [-2.1, 2.0]:
+			_add_wheel(root, Vector3(x, 0.82, z), 0.78)
+	_add_label(root, "SANY", Vector3(0, 2.0, 0.0), 0.45, Color.WHITE)
+
+func _build_port_gate(pos: Vector3) -> void:
+	var root := Node3D.new()
+	root.position = pos
+	add_child(root)
+	for x in [-9.0, 9.0]:
+		_add_box(root, Vector3(0.65, 5.2, 0.65), Vector3(x, 2.6, 0), Color(0.83, 0.84, 0.82))
+	_add_box(root, Vector3(19.0, 0.65, 0.8), Vector3(0, 5.15, 0), Color(0.04, 0.23, 0.42))
+	_add_label(root, "PELABUHAN INDONESIA  |  PELINDO", Vector3(0, 5.65, -0.48), 0.48, Color.WHITE)
+	_add_box(root, Vector3(0.28, 0.25, 8.0), Vector3(0, 1.05, 4.0), Color(0.90, 0.88, 0.82))
+	for i in range(8):
+		_add_box(root, Vector3(0.30, 0.27, 0.75), Vector3(0, 1.05, 0.5 + float(i)), Color(0.90, 0.18, 0.08))
+
+func _build_yard_lights() -> void:
+	for p in [Vector3(-34, 0, -55), Vector3(34, 0, -55), Vector3(-34, 0, -82), Vector3(34, 0, -82)]:
+		_add_box(self, Vector3(0.22, 10.0, 0.22), p + Vector3(0, 5.0, 0), Color(0.24, 0.27, 0.29))
+		_add_box(self, Vector3(2.2, 0.16, 0.42), p + Vector3(0, 10.0, 0), Color(0.80, 0.82, 0.78))
 
 func _build_ship(pos: Vector3) -> void:
 	var root := Node3D.new()
