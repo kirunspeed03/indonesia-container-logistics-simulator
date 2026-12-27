@@ -109,6 +109,21 @@ func _build_environment() -> void:
 	_build_warehouse()
 	_build_roadside()
 
+	# Port concrete expansion joints, drainage channels, worn tyre paths and loading-bay safety zones.
+	for x in [-31.0, -20.0, -9.0, 9.0, 20.0, 31.0]:
+		_add_box(self, Vector3(0.045, 0.018, 50.0), Vector3(x, 0.085, -48), Color(0.24, 0.27, 0.28))
+	for z in [-92.0, -82.0, -42.0, -32.0]:
+		_add_box(self, Vector3(70.0, 0.018, 0.045), Vector3(0, 0.085, z), Color(0.25, 0.28, 0.29))
+	for x in [-16.0, 16.0]:
+		_add_box(self, Vector3(0.18, 0.035, 44.0), Vector3(x, 0.12, -48), Color(0.92, 0.68, 0.12))
+		for z in range(-66, -28, 4):
+			_add_box(self, Vector3(0.34, 0.04, 1.7), Vector3(x, 0.14, float(z)), Color(0.94, 0.76, 0.18))
+	# Drain grates near quay edge and warehouse approach.
+	for z in [-86.0, -58.0, -36.0]:
+		_add_box(self, Vector3(0.8, 0.025, 4.0), Vector3(30.0, 0.12, z), Color(0.16, 0.18, 0.19))
+		for grate in range(8):
+			_add_box(self, Vector3(0.84, 0.03, 0.045), Vector3(30.0, 0.145, z - 1.7 + float(grate) * 0.48), Color(0.48, 0.50, 0.50))
+
 func _build_office() -> void:
 	_add_box(self, Vector3(17, 4.8, 9), Vector3(-13, 2.4, 19), Color(0.83, 0.84, 0.82))
 	_add_box(self, Vector3(17.4, 0.35, 9.4), Vector3(-13, 4.95, 19), Color(0.10, 0.19, 0.30))
@@ -301,6 +316,27 @@ func _build_vehicle() -> void:
 		_add_box(trailer, Vector3(0.62, 0.12, 0.14), Vector3(x, 0.18, -5.45), Color(0.22, 0.24, 0.25))
 	_add_box(trailer, Vector3(2.55, 0.18, 0.18), Vector3(0, 0.65, 6.25), Color(0.92, 0.15, 0.08))
 	_add_box(trailer, Vector3(2.55, 0.18, 0.18), Vector3(0, 0.65, -6.25), Color(0.92, 0.15, 0.08))
+
+	# Cab finish: door glazing borders, recessed handles, mirror housings and realistic front fascia accents.
+	for side in [-1.0, 1.0]:
+		_add_box(truck, Vector3(0.055, 0.78, 0.045), Vector3(side * 1.215, 2.37, -0.43), Color(0.74, 0.76, 0.75))
+		_add_box(truck, Vector3(0.055, 0.045, 0.78), Vector3(side * 1.215, 1.98, -0.43), Color(0.74, 0.76, 0.75))
+		_add_box(truck, Vector3(0.055, 0.045, 0.78), Vector3(side * 1.215, 2.76, -0.43), Color(0.74, 0.76, 0.75))
+		_add_box(truck, Vector3(0.12, 0.08, 0.28), Vector3(side * 1.27, 2.02, 0.22), Color(0.18, 0.20, 0.21))
+		_add_box(truck, Vector3(0.18, 0.28, 0.42), Vector3(side * 1.43, 2.52, -1.02), Color(0.08, 0.10, 0.12))
+		_add_box(truck, Vector3(0.07, 0.08, 0.28), Vector3(side * 1.34, 2.52, -0.98), Color(0.42, 0.45, 0.46))
+	# Front lower grille, tow hooks, registration plate and bumper corner caps.
+	_add_box(truck, Vector3(0.82, 0.18, 0.055), Vector3(0, 1.36, -1.69), Color(0.06, 0.07, 0.08))
+	_add_box(truck, Vector3(0.56, 0.16, 0.045), Vector3(0, 1.18, -1.70), Color(0.82, 0.84, 0.82))
+	for x_hook in [-0.92, 0.92]:
+		_add_box(truck, Vector3(0.12, 0.18, 0.16), Vector3(x_hook, 1.10, -1.62), Color(0.42, 0.44, 0.45))
+	# Trailer mudguards, suspension packs and reflective side tape.
+	for side in [-1.0, 1.0]:
+		for axle_z in [-4.4, -2.8, 3.5, 4.8]:
+			_add_box(trailer, Vector3(0.72, 0.10, 1.12), Vector3(side * 1.20, 1.12, axle_z), Color(0.16, 0.18, 0.19))
+			_add_box(trailer, Vector3(0.08, 0.08, 0.90), Vector3(side * 1.31, 0.72, axle_z), Color(0.88, 0.78, 0.22))
+		_add_box(trailer, Vector3(0.045, 0.10, 10.8), Vector3(side * 1.245, 1.04, 0), Color(0.88, 0.74, 0.18))
+	_add_box(trailer, Vector3(2.0, 0.10, 0.16), Vector3(0, 1.34, 0), Color(0.38, 0.40, 0.41))
 
 func _build_camera() -> void:
 	camera = Camera3D.new()
@@ -773,62 +809,98 @@ func _add_wheel(parent: Node3D, pos: Vector3, radius: float) -> void:
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = radius
 	mesh.bottom_radius = radius
-	mesh.height = 0.34
-	mesh.radial_segments = 48
-	mesh.rings = 4
+	mesh.height = 0.38
+	mesh.radial_segments = 64
+	mesh.rings = 5
 	wheel.mesh = mesh
 	wheel.position = pos
 	wheel.rotation_degrees.z = 90
 	var tire := StandardMaterial3D.new()
-	tire.albedo_color = Color(0.025, 0.028, 0.032)
-	tire.roughness = 0.94
+	tire.albedo_color = Color(0.018, 0.021, 0.024)
+	tire.roughness = 0.98
 	wheel.material_override = tire
 	parent.add_child(wheel)
 	wheel_nodes.append(wheel)
+
+	# Molded tire shoulder rings and recessed steel wheel dish.
+	for side in [-1.0, 1.0]:
+		var sidewall := MeshInstance3D.new()
+		var side_mesh := CylinderMesh.new()
+		side_mesh.top_radius = radius * 0.72
+		side_mesh.bottom_radius = radius * 0.72
+		side_mesh.height = 0.018
+		side_mesh.radial_segments = 64
+		sidewall.mesh = side_mesh
+		sidewall.position = pos + Vector3(side * 0.195, 0, 0)
+		sidewall.rotation_degrees.z = 90
+		var rubber := StandardMaterial3D.new()
+		rubber.albedo_color = Color(0.045, 0.048, 0.05)
+		rubber.roughness = 0.92
+		sidewall.material_override = rubber
+		parent.add_child(sidewall)
+
 	var hub := MeshInstance3D.new()
 	var hub_mesh := CylinderMesh.new()
-	hub_mesh.top_radius = radius * 0.50
-	hub_mesh.bottom_radius = radius * 0.50
-	hub_mesh.height = 0.39
-	hub_mesh.radial_segments = 40
+	hub_mesh.top_radius = radius * 0.48
+	hub_mesh.bottom_radius = radius * 0.48
+	hub_mesh.height = 0.405
+	hub_mesh.radial_segments = 48
 	hub.mesh = hub_mesh
 	hub.position = pos
 	hub.rotation_degrees.z = 90
 	var metal := StandardMaterial3D.new()
-	metal.albedo_color = Color(0.58, 0.61, 0.63)
-	metal.metallic = 0.88
-	metal.roughness = 0.28
+	metal.albedo_color = Color(0.48, 0.52, 0.55)
+	metal.metallic = 0.86
+	metal.roughness = 0.30
 	hub.material_override = metal
 	parent.add_child(hub)
+
 	var rim := MeshInstance3D.new()
 	var rim_mesh := CylinderMesh.new()
-	rim_mesh.top_radius = radius * 0.31
-	rim_mesh.bottom_radius = radius * 0.31
-	rim_mesh.height = 0.405
-	rim_mesh.radial_segments = 40
+	rim_mesh.top_radius = radius * 0.34
+	rim_mesh.bottom_radius = radius * 0.34
+	rim_mesh.height = 0.42
+	rim_mesh.radial_segments = 48
 	rim.mesh = rim_mesh
 	rim.position = pos
 	rim.rotation_degrees.z = 90
 	var rim_mat := StandardMaterial3D.new()
-	rim_mat.albedo_color = Color(0.72, 0.75, 0.77)
-	rim_mat.metallic = 0.92
-	rim_mat.roughness = 0.22
+	rim_mat.albedo_color = Color(0.68, 0.71, 0.73)
+	rim_mat.metallic = 0.93
+	rim_mat.roughness = 0.24
 	rim.material_override = rim_mat
 	parent.add_child(rim)
-	for bolt_index in range(8):
-		var angle := TAU * float(bolt_index) / 8.0
+
+	# Deep tread blocks around the tyre circumference.
+	for tread_index in range(20):
+		var angle := TAU * float(tread_index) / 20.0
+		var tread := MeshInstance3D.new()
+		var tread_mesh := BoxMesh.new()
+		tread_mesh.size = Vector3(0.30, radius * 0.075, radius * 0.16)
+		tread.mesh = tread_mesh
+		tread.position = pos + Vector3(0, cos(angle) * radius * 0.96, sin(angle) * radius * 0.96)
+		tread.rotation.x = angle
+		var tread_mat := StandardMaterial3D.new()
+		tread_mat.albedo_color = Color(0.028, 0.031, 0.034)
+		tread_mat.roughness = 1.0
+		tread.material_override = tread_mat
+		parent.add_child(tread)
+
+	for bolt_index in range(10):
+		var angle := TAU * float(bolt_index) / 10.0
 		var bolt := MeshInstance3D.new()
 		var bolt_mesh := SphereMesh.new()
 		bolt_mesh.radius = radius * 0.035
 		bolt_mesh.height = radius * 0.07
 		bolt.mesh = bolt_mesh
-		bolt.position = pos + Vector3(0.205, cos(angle) * radius * 0.235, sin(angle) * radius * 0.235)
+		bolt.position = pos + Vector3(0.214, cos(angle) * radius * 0.235, sin(angle) * radius * 0.235)
 		var bolt_mat := StandardMaterial3D.new()
 		bolt_mat.albedo_color = Color(0.82, 0.84, 0.85)
 		bolt_mat.metallic = 0.9
 		bolt_mat.roughness = 0.24
 		bolt.material_override = bolt_mat
 		parent.add_child(bolt)
+
 
 func _make_container(parent: Node3D, pos: Vector3, color: Color, brand_name: String) -> Node3D:
 	var root := Node3D.new()
@@ -844,6 +916,14 @@ func _make_container(parent: Node3D, pos: Vector3, color: Color, brand_name: Str
 		for z in [-5.98, 5.98]:
 			_add_box(root, Vector3(0.10, 2.62, 0.12), Vector3(x, 1.30, z), Color(0.55, 0.55, 0.52))
 	_add_box(root, Vector3(2.50, 0.10, 0.12), Vector3(0, 2.57, 0), color.darkened(0.2))
+	# Bottom and top ISO rails with reinforced corner castings.
+	for z_edge in [-6.02, 6.02]:
+		_add_box(root, Vector3(2.50, 0.12, 0.16), Vector3(0, 0.08, z_edge), color.darkened(0.28))
+		for x_edge in [-1.20, 1.20]:
+			_add_box(root, Vector3(0.22, 0.18, 0.22), Vector3(x_edge, 0.08, z_edge), Color(0.60, 0.62, 0.61))
+			_add_box(root, Vector3(0.22, 0.18, 0.22), Vector3(x_edge, 2.55, z_edge), Color(0.60, 0.62, 0.61))
+	for z_cross in [-4.8, -2.4, 0.0, 2.4, 4.8]:
+		_add_box(root, Vector3(2.34, 0.07, 0.08), Vector3(0, 0.12, z_cross), color.darkened(0.24))
 	# Roof corrugations and reinforced perimeter rails.
 	for i in range(25):
 		var x_roof := -1.16 + float(i) * 0.096
@@ -865,25 +945,54 @@ func _make_container(parent: Node3D, pos: Vector3, color: Color, brand_name: Str
 	for x in [-1.22, 1.22]:
 		_add_box(root, Vector3(0.16, 0.16, 0.18), Vector3(x, 0.08, 6.06), Color(0.64, 0.66, 0.65))
 		_add_box(root, Vector3(0.16, 0.16, 0.18), Vector3(x, 2.53, 6.06), Color(0.64, 0.66, 0.65))
-	_add_label(root, brand_name, Vector3(-1.29, 1.48, -0.1), 0.48, Color.WHITE)
+	_add_box(root, Vector3(0.025, 1.35, 0.025), Vector3(-1.29, 1.35, -0.1), color.lightened(0.30))
+	_add_label(root, brand_name, Vector3(-1.30, 1.52, -0.1), 0.48, Color.WHITE)
+	_add_label(root, "GBAL  |  ISO  22G1", Vector3(-1.30, 0.28, -0.1), 0.16, Color(0.88, 0.89, 0.86))
+	# Small inspection plate and warning markings at the rear frame.
+	_add_box(root, Vector3(0.42, 0.30, 0.035), Vector3(0.88, 0.55, 6.17), Color(0.82, 0.78, 0.56))
+	_add_box(root, Vector3(0.10, 0.42, 0.045), Vector3(-1.10, 1.30, 6.18), Color(0.90, 0.68, 0.16))
 	_add_label(root, "40 FT  |  CONTAINER", Vector3(-1.30, 0.48, -0.1), 0.20, Color(0.92, 0.90, 0.78))
 	return root
+
+
 
 func _build_rtg(pos: Vector3) -> void:
 	var root := Node3D.new()
 	root.position = pos
 	add_child(root)
 	var blue := Color(0.035, 0.24, 0.54)
+	var dark := Color(0.10, 0.13, 0.16)
+	# Twin portal frames with braced legs and heavy end carriages.
 	for x in [-13.0, 13.0]:
-		_add_box(root, Vector3(0.85, 12.0, 0.9), Vector3(x, 6.0, 0), blue)
-		_add_box(root, Vector3(1.3, 0.7, 1.4), Vector3(x, 0.55, 0), Color(0.12, 0.14, 0.16))
-		_add_wheel(root, Vector3(x, 0.45, -0.7), 0.55)
-		_add_wheel(root, Vector3(x, 0.45, 0.7), 0.55)
-	_add_box(root, Vector3(27.0, 0.9, 1.0), Vector3(0, 12.0, 0), blue)
-	_add_box(root, Vector3(6.0, 0.5, 0.8), Vector3(0, 10.8, 0), Color(0.12, 0.15, 0.18))
-	_add_box(root, Vector3(0.18, 4.5, 0.18), Vector3(0, 8.4, 0), Color(0.10, 0.12, 0.14))
-	_add_box(root, Vector3(4.0, 0.18, 3.0), Vector3(0, 6.0, 0), Color(0.96, 0.62, 0.12))
-	_add_label(root, "RTG PELINDO", Vector3(0, 12.7, -0.7), 0.7, Color.WHITE)
+		_add_box(root, Vector3(0.92, 11.6, 1.15), Vector3(x, 5.8, 0), blue)
+		_add_box(root, Vector3(1.42, 0.72, 1.75), Vector3(x, 0.55, 0), dark)
+		for z in [-0.58, 0.58]:
+			_add_wheel(root, Vector3(x, 0.43, z), 0.52)
+		var brace := _add_box(root, Vector3(0.22, 8.6, 0.24), Vector3(x * 0.66, 5.6, 0), blue.darkened(0.10))
+		brace.rotation.z = -0.36 if x < 0 else 0.36
+	_add_box(root, Vector3(27.2, 1.0, 1.45), Vector3(0, 11.75, 0), blue)
+	_add_box(root, Vector3(26.4, 0.24, 1.65), Vector3(0, 11.10, 0), Color(0.86, 0.65, 0.12))
+	# Machinery house, operator cabin and access ladder.
+	_add_box(root, Vector3(5.2, 1.55, 1.8), Vector3(0, 10.05, -0.15), dark)
+	_add_box(root, Vector3(2.6, 2.1, 1.9), Vector3(8.6, 9.0, -0.15), Color(0.12, 0.20, 0.27))
+	_add_box(root, Vector3(2.3, 0.12, 1.7), Vector3(8.6, 10.1, -0.15), Color(0.18, 0.21, 0.23))
+	for rung in range(9):
+		_add_box(root, Vector3(0.08, 0.07, 0.48), Vector3(10.0, 3.0 + float(rung) * 0.72, -0.15), Color(0.72, 0.74, 0.73))
+	# Trolley rails, hoist cables and container spreader.
+	_add_box(root, Vector3(0.20, 0.16, 23.5), Vector3(0, 10.78, 0), dark)
+	_add_box(root, Vector3(4.5, 0.48, 1.0), Vector3(-2.5, 9.95, 0), Color(0.13, 0.16, 0.18))
+	for x in [-1.75, 1.75]:
+		for z in [-0.36, 0.36]:
+			_add_box(root, Vector3(0.035, 3.0, 0.035), Vector3(x - 2.5, 8.2, z), Color(0.55, 0.57, 0.57))
+	_add_box(root, Vector3(5.4, 0.24, 0.42), Vector3(-2.5, 6.55, 0), Color(0.96, 0.62, 0.12))
+	for x in [-2.45, 2.45]:
+		for z in [-0.18, 0.18]:
+			_add_box(root, Vector3(0.18, 0.42, 0.18), Vector3(-2.5 + x, 6.28, z), dark)
+	_add_label(root, "RTG PELINDO", Vector3(0, 12.55, -0.82), 0.7, Color.WHITE)
+	# High-visibility hazard bands on lower legs.
+	for x in [-13.0, 13.0]:
+		for y in [1.0, 1.55, 2.10]:
+			_add_box(root, Vector3(0.96, 0.18, 1.18), Vector3(x, y, 0), Color(0.95, 0.66, 0.10))
 
 
 func _build_reach_stacker(pos: Vector3) -> void:
