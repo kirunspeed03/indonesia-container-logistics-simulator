@@ -202,8 +202,7 @@ func _build_warehouse() -> void:
 	_add_box(self, Vector3(9, 5.2, 0.2), Vector3(0, 2.8, -120.85), Color(0.16, 0.20, 0.23))
 	_add_box(self, Vector3(10, 0.3, 0.25), Vector3(0, 5.55, -120.7), Color(0.83, 0.47, 0.12))
 	_add_label(self, "PT CIPTA PADANG BERLIAN", Vector3(0, 6.2, -120.45), 0.75, Color.WHITE)
-	_add_label(self, "GUDANG PENERIMAAN KONTAINER", Vector3(0, 5.72, -120.42), 0.34, Color(1.0, 0.83, 0.30))
-	_add_label(self, "PT CIPTA PADANG BERLIAN  |  AREA LOGISTIK", Vector3(0, 4.95, -120.38), 0.23, Color.WHITE)
+	_add_label(self, "GUDANG PENERIMAAN KONTAINER", Vector3(0, 5.68, -120.42), 0.27, Color(1.0, 0.83, 0.30))
 	_add_label(self, "GUDANG PENERIMAAN & BONGKAR", Vector3(0, 1.0, -120.35), 0.42, Color(1.0, 0.85, 0.35))
 	# Warehouse steel roof trusses and side columns
 	for x in [-11.0, -5.5, 5.5, 11.0]:
@@ -237,9 +236,6 @@ func _build_warehouse() -> void:
 	# Rainwater downpipes on both warehouse corners.
 	for x in [-11.8, 11.8]:
 		_add_box(self, Vector3(0.10, 6.6, 0.10), Vector3(x, 3.45, -120.9), Color(0.28, 0.31, 0.32))
-	_add_label(self, "AREA BONGKAR MUAT  |  DOCK 01-03", Vector3(0, 5.95, -120.30), 0.38, Color(1.0, 0.84, 0.42))
-	_add_label(self, "DOCK 01  |  DOCK 02  |  DOCK 03", Vector3(0, 5.35, -120.28), 0.23, Color.WHITE)
-	_add_label(self, "PENERIMAAN  |  CEK DOKUMEN  |  AREA BONGKAR", Vector3(0, 4.55, -120.26), 0.19, Color(0.88, 0.92, 0.94))
 	_add_label(self, "WAJIB LAPOR KE PETUGAS GUDANG", Vector3(0, 0.95, -112.0), 0.25, Color.WHITE)
 	_add_label(self, "WAJIB KENAKAN APD  |  BATAS KECEPATAN 10 KM/JAM", Vector3(0, 0.65, -112.0), 0.25, Color(1.0, 0.78, 0.20))
 	world_markers.append(Vector3(0, 0, -116))
