@@ -190,6 +190,15 @@ func _build_warehouse() -> void:
 	_add_box(self, Vector3(30, 0.18, 22), Vector3(0, 0.0, -116), Color(0.36, 0.37, 0.38))
 	_add_box(self, Vector3(24, 7.5, 14), Vector3(0, 3.8, -128), Color(0.69, 0.70, 0.68))
 	_add_box(self, Vector3(25, 0.5, 15), Vector3(0, 7.7, -128), Color(0.12, 0.18, 0.23))
+	# Corrugated warehouse roof, ridge cap and translucent clerestory strip.
+	for x_roof in range(-12, 13):
+		_add_box(self, Vector3(0.055, 0.075, 14.8), Vector3(float(x_roof), 8.0, -128), Color(0.19, 0.25, 0.29))
+	_add_box(self, Vector3(0.34, 0.16, 15.2), Vector3(0, 8.08, -128), Color(0.28, 0.34, 0.37))
+	_add_box(self, Vector3(17.0, 0.42, 0.12), Vector3(0, 7.25, -120.72), Color(0.16, 0.24, 0.29))
+	for x_window in [-9.0, -4.5, 4.5, 9.0]:
+		_add_box(self, Vector3(2.4, 0.82, 0.08), Vector3(x_window, 6.65, -120.70), Color(0.10, 0.22, 0.30))
+		_add_box(self, Vector3(2.22, 0.64, 0.035), Vector3(x_window, 6.65, -120.64), Color(0.30, 0.52, 0.61))
+		_add_box(self, Vector3(0.06, 0.78, 0.045), Vector3(x_window, 6.65, -120.60), Color(0.72, 0.76, 0.75))
 	_add_box(self, Vector3(9, 5.2, 0.2), Vector3(0, 2.8, -120.85), Color(0.16, 0.20, 0.23))
 	_add_box(self, Vector3(10, 0.3, 0.25), Vector3(0, 5.55, -120.7), Color(0.83, 0.47, 0.12))
 	_add_label(self, "PT CIPTA PADANG BERLIAN", Vector3(0, 6.2, -120.45), 0.75, Color.WHITE)
