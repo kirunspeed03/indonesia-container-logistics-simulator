@@ -120,7 +120,8 @@ func _build_office() -> void:
 func _build_port_yard() -> void:
 	_add_box(self, Vector3(76, 0.14, 52), Vector3(0, 0.0, -48), Color(0.34, 0.36, 0.37))
 	# Quay edge, painted safety lines and harbor water
-	_add_box(self, Vector3(30, 0.22, 42), Vector3(48, -0.10, -72), Color(0.035, 0.27, 0.39))
+	var sea_surface := _add_box(self, Vector3(30, 0.22, 42), Vector3(48, -0.10, -72), Color(0.035, 0.27, 0.39))
+	sea_surface.material_override = _make_water_material()
 	# Quay furniture, rubber fenders and mooring bollards
 	for z in [-88.0, -76.0, -64.0, -52.0]:
 		_add_box(self, Vector3(0.75, 0.65, 0.75), Vector3(33.8, 0.35, z), Color(0.18, 0.20, 0.21))
@@ -187,6 +188,7 @@ func _build_vehicle() -> void:
 	_add_box(truck, Vector3(0.62, 0.035, 0.045), Vector3(0.42, 2.00, -1.515), Color(0.10, 0.12, 0.14))
 	_add_box(truck, Vector3(2.35, 1.65, 2.15), Vector3(0, 2.05, -0.35), Color(0.88, 0.90, 0.89))
 	_add_box(truck, Vector3(2.08, 0.76, 0.10), Vector3(0, 2.38, -1.45), Color(0.10, 0.22, 0.30))
+	_add_quad(truck, Vector3(-1.02, 1.96, -1.515), Vector3(1.02, 1.96, -1.515), Vector3(0.94, 2.78, -1.245), Vector3(-0.94, 2.78, -1.245), Color(0.055, 0.16, 0.22))
 	_add_box(truck, Vector3(2.38, 0.32, 0.18), Vector3(0, 1.35, -1.52), Color(0.17, 0.19, 0.21))
 	_add_box(truck, Vector3(1.30, 0.18, 0.12), Vector3(0, 1.78, -1.57), Color(0.09, 0.11, 0.13))
 	_add_box(truck, Vector3(0.42, 0.22, 0.08), Vector3(-0.82, 1.55, -1.58), Color(1.0, 0.88, 0.55))
@@ -229,6 +231,13 @@ func _build_vehicle() -> void:
 	exhaust.material_override = exhaust_mat
 	truck.add_child(exhaust)
 	_add_box(truck, Vector3(0.18, 0.08, 0.62), Vector3(0, 1.73, -1.61), Color(0.06, 0.07, 0.08))
+	for side in [-1.0, 1.0]:
+		_add_box(truck, Vector3(0.48, 0.30, 0.075), Vector3(side * 0.88, 1.54, -1.635), Color(0.11, 0.13, 0.14))
+		_add_box(truck, Vector3(0.34, 0.16, 0.035), Vector3(side * 0.88, 1.58, -1.68), Color(0.82, 0.88, 0.91))
+		_add_box(truck, Vector3(0.22, 0.055, 0.04), Vector3(side * 0.88, 1.43, -1.68), Color(1.0, 0.63, 0.12))
+	_add_box(truck, Vector3(2.30, 0.12, 0.22), Vector3(0, 2.91, -1.12), Color(0.83, 0.85, 0.84))
+	for x in [-0.78, -0.26, 0.26, 0.78]:
+		_add_box(truck, Vector3(0.16, 0.07, 0.08), Vector3(x, 2.99, -1.12), Color(1.0, 0.72, 0.22))
 
 	# Chassis and fifth-wheel coupling
 	_add_box(truck, Vector3(1.65, 0.38, 5.6), Vector3(0, 0.95, 2.7), Color(0.13, 0.15, 0.17))
@@ -609,6 +618,53 @@ func _panel_style(color: Color) -> StyleBoxFlat:
 	style.content_margin_top = 7
 	style.content_margin_bottom = 7
 	return style
+
+func _add_quad(parent: Node3D, a: Vector3, b: Vector3, c: Vector3, d: Vector3, color: Color) -> MeshInstance3D:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.22
+	material.metallic = 0.12
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	surface.set_material(material)
+	surface.add_vertex(a)
+	surface.add_vertex(b)
+	surface.add_vertex(c)
+	surface.add_vertex(a)
+	surface.add_vertex(c)
+	surface.add_vertex(d)
+	surface.generate_normals()
+	var instance := MeshInstance3D.new()
+	instance.mesh = surface.commit()
+	parent.add_child(instance)
+	return instance
+
+func _make_water_material() -> ShaderMaterial:
+	var shader := Shader.new()
+	shader.code = """
+shader_type spatial;
+render_mode diffuse_burley, specular_schlick_ggx;
+uniform vec4 deep_color : source_color = vec4(0.012, 0.105, 0.16, 1.0);
+uniform vec4 crest_color : source_color = vec4(0.075, 0.29, 0.34, 1.0);
+varying vec3 world_position;
+void vertex() {
+	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	VERTEX.y += sin(VERTEX.x * 0.7 + TIME * 1.1) * 0.012 + cos(VERTEX.z * 0.42 + TIME * 0.8) * 0.009;
+}
+void fragment() {
+	float wave_a = sin(world_position.x * 0.31 + TIME * 0.75);
+	float wave_b = cos(world_position.z * 0.24 - TIME * 0.58);
+	float ripples = sin((world_position.x + world_position.z) * 1.7 + TIME * 1.5);
+	float pattern = 0.5 + 0.24 * wave_a + 0.18 * wave_b + 0.08 * ripples;
+	ALBEDO = mix(deep_color.rgb, crest_color.rgb, clamp(pattern, 0.0, 1.0));
+	ROUGHNESS = 0.24;
+	METALLIC = 0.28;
+}
+"""
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	return material
 
 func _make_asphalt_material() -> ShaderMaterial:
 	var shader := Shader.new()
