@@ -358,6 +358,27 @@ func _build_vehicle() -> void:
 		_add_box(truck, Vector3(0.12, 0.14, 1.65), Vector3(side * 1.24, 1.00, -0.98), Color(0.74, 0.76, 0.76))
 		_add_box(truck, Vector3(0.44, 0.08, 0.52), Vector3(side * 1.31, 0.43, -0.76), Color(0.32, 0.35, 0.36))
 
+	# GVR exterior refinement: roof visor, marker lamps, rear cab panel and front identity details.
+	_add_box(truck, Vector3(2.18, 0.12, 0.42), Vector3(0, 2.91, -1.02), Color(0.78, 0.81, 0.81))
+	_add_box(truck, Vector3(2.22, 0.07, 0.12), Vector3(0, 2.86, -1.20), Color(0.18, 0.20, 0.21))
+	for x_roof in [-0.88, -0.44, 0.0, 0.44, 0.88]:
+		_add_box(truck, Vector3(0.16, 0.09, 0.10), Vector3(x_roof, 2.99, -1.05), Color(1.0, 0.68, 0.16))
+	# Rear cab wall and narrow rear window, visible from the trailer coupling.
+	_add_box(truck, Vector3(1.72, 0.62, 0.08), Vector3(0, 2.38, 0.755), Color(0.07, 0.13, 0.17))
+	_add_box(truck, Vector3(1.58, 0.48, 0.035), Vector3(0, 2.40, 0.805), Color(0.12, 0.24, 0.30))
+	_add_box(truck, Vector3(1.88, 0.10, 0.10), Vector3(0, 1.98, 0.78), Color(0.24, 0.26, 0.27))
+	for side in [-1.0, 1.0]:
+		# Side lower fairing and reinforced wheel-arch trim.
+		_add_box(truck, Vector3(0.12, 0.28, 1.42), Vector3(side * 1.22, 0.78, 1.25), Color(0.78, 0.80, 0.79))
+		_add_box(truck, Vector3(0.10, 0.12, 1.55), Vector3(side * 1.27, 1.02, -0.98), Color(0.62, 0.65, 0.65))
+		# Rear cab grab handle and amber side repeater.
+		_add_box(truck, Vector3(0.055, 0.34, 0.06), Vector3(side * 1.215, 2.35, 0.42), Color(0.62, 0.65, 0.65))
+		_add_box(truck, Vector3(0.07, 0.12, 0.22), Vector3(side * 1.285, 1.62, 0.35), Color(1.0, 0.58, 0.10))
+	# Front grille centre badge and registration plate surround.
+	_add_box(truck, Vector3(0.34, 0.18, 0.055), Vector3(0, 1.82, -1.70), Color(0.72, 0.75, 0.76))
+	_add_box(truck, Vector3(0.52, 0.20, 0.06), Vector3(0, 1.12, -1.73), Color(0.12, 0.14, 0.15))
+	_add_label(truck, "GBA", Vector3(0, 1.14, -1.77), 0.13, Color.WHITE)
+
 	# Chassis and fifth-wheel coupling
 	_add_box(truck, Vector3(1.65, 0.38, 5.6), Vector3(0, 0.95, 2.7), Color(0.13, 0.15, 0.17))
 	# Rear chassis cross-members
